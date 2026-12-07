@@ -302,6 +302,16 @@ function beamMask(
   }));
 }
 
+/** Tag each R/L sticking annotation with `stick-r` / `stick-l` so CSS can color
+ *  them (Settings → Display → "Color R/L sticking"). Applied to previews too. */
+function tagStickingLetters(container: HTMLDivElement): void {
+  container.querySelectorAll('.vf-annotation text').forEach((t) => {
+    const letter = t.textContent?.trim();
+    if (letter === 'R') t.classList.add('stick-r');
+    else if (letter === 'L') t.classList.add('stick-l');
+  });
+}
+
 /** Inject a `<g class="band-layer">` of `<rect class="highlight-band">` elements
  *  behind the notes (one per non-rest note). The rects start invisible
  *  (opacity 0); the Notation component toggles opacity on the scheduler's
@@ -320,23 +330,41 @@ function injectBandLayer(
   layer.setAttribute('class', 'band-layer');
   svg.insertBefore(layer, svg.firstChild);
 
+  // Extend the band down past the sticking letters so the whole column (note +
+  // R/L) lights up — the letter is what you read from the throne. Sticking
+  // annotations are BOTTOM `.vf-annotation` texts; their `y` is the baseline.
+  let stickingBaseline = -Infinity;
+  svg.querySelectorAll('.vf-annotation text').forEach((t) => {
+    const ty = Number(t.getAttribute('y'));
+    if (Number.isFinite(ty)) stickingBaseline = Math.max(stickingBaseline, ty);
+  });
+
   bars.forEach(({ stave, primary }, barIndex) => {
-    const yTop = stave.getYForLine(0) - 4;
-    const yBottom = stave.getYForLine(4) + 4;
+    const yTop = stave.getYForLine(0) - 8;
+    const staffBottom = stave.getYForLine(4) + 6;
+    const yBottom = Math.max(staffBottom, stickingBaseline + 7);
     const height = yBottom - yTop;
+    const centers = primary.map((n) => (n ? n.getCenterGlyphX() : null));
     primary.forEach((note, noteIndex) => {
       if (!note) return;
       // Center the band on the notehead glyph, not the note's logical/left x
       // (getAbsoluteX) — the latter sits ~half a notehead to the left.
       const noteX = note.getCenterGlyphX();
+      // Width follows the local note spacing (wide for 8ths, narrow for 16ths)
+      // so the band reads as a column without touching its neighbours.
+      const next = centers.slice(noteIndex + 1).find((c) => c !== null);
+      const prev = centers.slice(0, noteIndex).reverse().find((c) => c !== null);
+      const gap =
+        next != null ? next - noteX : prev != null ? noteX - prev : 30;
+      const width = Math.min(30, Math.max(16, gap * 0.82));
       const band = document.createElementNS(ns, 'rect');
       band.setAttribute('id', `band-${barIndex}-${noteIndex}`);
       band.setAttribute('class', 'highlight-band');
-      band.setAttribute('x', String(noteX - 8));
+      band.setAttribute('x', String(noteX - width / 2));
       band.setAttribute('y', String(yTop));
-      band.setAttribute('width', '16');
+      band.setAttribute('width', String(width));
       band.setAttribute('height', String(height));
-      band.setAttribute('rx', '3');
+      band.setAttribute('rx', '5');
       band.setAttribute('opacity', '0');
       layer.appendChild(band);
     });
@@ -575,6 +603,7 @@ export function renderExerciseNotation(
       barLayouts.push({ stave, primary });
     });
 
+    tagStickingLetters(container);
     if (interactive) injectBandLayer(container, barLayouts);
 
     return { ok: true };

@@ -9,6 +9,7 @@ import { Card } from '../ui';
 export function NotationCard() {
   return (
     <Card surface="elevated" data-tour="notation" className="flex min-h-[180px] items-center justify-center p-6">
+      <div className="downbeat-flash-layer" data-downbeat-flash aria-hidden />
       <div className="mx-auto w-full max-w-[1600px]">
         <ErrorBoundary compact>
           <Notation />

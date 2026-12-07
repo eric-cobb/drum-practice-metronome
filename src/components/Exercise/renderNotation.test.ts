@@ -187,7 +187,10 @@ describe('renderExerciseNotation', () => {
     for (const band of bands) {
       expect(band.id).toMatch(/^band-\d+-\d+$/);
       expect(band.getAttribute('opacity')).toBe('0');
-      expect(band.getAttribute('width')).toBe('16');
+      // Width follows note spacing, clamped to 16–30px.
+      const width = Number(band.getAttribute('width'));
+      expect(width).toBeGreaterThanOrEqual(16);
+      expect(width).toBeLessThanOrEqual(30);
     }
     // The band layer is the first <g> child so it renders behind the notes.
     const svg = container.querySelector('svg');

@@ -23,7 +23,14 @@ import {
   getPersistenceStatus,
   type PersistenceStatus,
 } from '../../db/persistence';
-import { MessageSquare } from 'lucide-react';
+import { MessageSquare, Volume2 } from 'lucide-react';
+import {
+  usePreferences,
+  CLICK_SOUNDS,
+  MASTER_VOLUME_MAX,
+} from '../../state/preferences';
+import { previewClickSound } from '../../audio/scheduler';
+import { isWakeLockSupported } from '../../hooks/useWakeLock';
 import { Button, Toggle, Stepper, cn } from '../ui';
 import { FEEDBACK_URL } from '../../feedback';
 
@@ -82,6 +89,39 @@ function Row({ label, children }: { label?: string; children: ReactNode }) {
   );
 }
 
+/** A labeled 0–max volume slider shown as a percentage ("Off" at 0). */
+function VolumeSlider({
+  label,
+  value,
+  max = 1,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  max?: number;
+  onChange: (v: number) => void;
+}) {
+  const pct = Math.round(value * 100);
+  return (
+    <label className="flex items-center gap-3">
+      <span className="w-24 shrink-0 text-sm text-fg">{label}</span>
+      <input
+        type="range"
+        min={0}
+        max={Math.round(max * 100)}
+        step={5}
+        value={pct}
+        onChange={(e) => onChange(Number(e.target.value) / 100)}
+        aria-label={`${label} volume`}
+        className="w-full accent-[var(--color-accent)]"
+      />
+      <span className="w-10 shrink-0 text-right text-xs tabular-nums text-fg-secondary">
+        {pct === 0 ? 'Off' : `${pct}%`}
+      </span>
+    </label>
+  );
+}
+
 function Hairline() {
   return <div className="my-6 h-px bg-line" />;
 }
@@ -99,6 +139,8 @@ export function SettingsView() {
   const theme = useThemeStore((s) => s.theme);
   const setTheme = useThemeStore((s) => s.setTheme);
   const startTour = useTourStore((s) => s.start);
+  const prefs = usePreferences();
+  const setPref = prefs.setPreference;
 
   const sessions = useSessionStore((s) => s.sessions);
   const importSessions = useSessionStore((s) => s.importSessions);
@@ -149,7 +191,7 @@ export function SettingsView() {
       <div className="mb-6 flex flex-col gap-1">
         <h1 className="text-xl font-medium text-fg">Settings</h1>
         <p className="text-xs text-fg-secondary">
-          Appearance, practice defaults, and local storage.
+          Appearance, sound, practice defaults, and local storage.
         </p>
       </div>
 
@@ -173,6 +215,99 @@ export function SettingsView() {
             ))}
           </div>
         </Row>
+        <Row>
+          <Toggle
+            label="Color R/L sticking"
+            checked={prefs.stickingColors}
+            onChange={(v) => setPref('stickingColors', v)}
+          />
+        </Row>
+        <Row>
+          <Toggle
+            label="Flash notation on each downbeat"
+            checked={prefs.downbeatFlash}
+            onChange={(v) => setPref('downbeatFlash', v)}
+          />
+        </Row>
+        {isWakeLockSupported() && (
+          <Row>
+            <Toggle
+              label="Keep screen awake while playing"
+              checked={prefs.keepAwake}
+              onChange={(v) => setPref('keepAwake', v)}
+            />
+          </Row>
+        )}
+      </Section>
+
+      <Hairline />
+
+      <Section title="Sound">
+        <Row>
+          <div className="flex flex-col gap-2 py-1">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-sm text-fg">Click sound</span>
+              <Button variant="ghost" size="sm" onClick={previewClickSound}>
+                <Volume2 size={14} strokeWidth={1.5} aria-hidden />
+                Preview
+              </Button>
+            </div>
+            <div
+              role="radiogroup"
+              aria-label="Click sound"
+              className="surface-deep flex flex-wrap rounded-lg p-0.5"
+            >
+              {CLICK_SOUNDS.map(({ value, label }) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="radio"
+                  aria-checked={prefs.clickSound === value}
+                  onClick={() => {
+                    setPref('clickSound', value);
+                    previewClickSound();
+                  }}
+                  className={cn(
+                    'h-7 flex-1 rounded-md px-2 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
+                    prefs.clickSound === value
+                      ? 'surface-card text-fg'
+                      : 'text-fg-tertiary hover:text-fg-secondary',
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </Row>
+        <Row>
+          <div className="flex flex-col gap-2 py-1">
+            <VolumeSlider
+              label="Master"
+              value={prefs.masterVolume}
+              max={MASTER_VOLUME_MAX}
+              onChange={(v) => setPref('masterVolume', v)}
+            />
+            <VolumeSlider
+              label="Accent"
+              value={prefs.accentVolume}
+              onChange={(v) => setPref('accentVolume', v)}
+            />
+            <VolumeSlider
+              label="Beat"
+              value={prefs.beatVolume}
+              onChange={(v) => setPref('beatVolume', v)}
+            />
+            <VolumeSlider
+              label="Subdivision"
+              value={prefs.subVolume}
+              onChange={(v) => setPref('subVolume', v)}
+            />
+          </div>
+        </Row>
+        <p className="px-1 text-[11px] text-fg-muted">
+          Set Subdivision to Off to hear only the main beats. Changes apply while playing.
+        </p>
       </Section>
 
       <Hairline />
