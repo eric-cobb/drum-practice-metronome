@@ -13,6 +13,7 @@ import { initTransport } from './audio/transport';
 import { initSessionRecorder } from './audio/sessionRecorder';
 import { requestPersistentStorage } from './db/persistence';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
+import { useWakeLock } from './hooks/useWakeLock';
 
 /** App root (DESIGN-v2 §5). Runs one-time initialization, then renders the v2
  *  app shell (persistent sidebar + four-view router). */
@@ -22,6 +23,7 @@ export default function App() {
   const loadProgressForSet = useProgressStore((s) => s.loadSet);
 
   useKeyboardShortcuts();
+  useWakeLock();
 
   // Discover bundled + user-imported sets, load the session log and the active
   // set's progress cache, wire up auto-advance and session capture, and request

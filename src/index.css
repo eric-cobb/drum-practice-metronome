@@ -371,6 +371,15 @@ body,
   --notation-ink: #374151;
   --notation-active: #8b5cf6;
   --notation-active-soft: #a78bfa;
+  /* Playhead band strength + the current sticking letter (drawn ON the band,
+     so it needs max contrast against the tinted column). */
+  --notation-band-opacity: 0.28;
+  --notation-active-text: #4c1d95;
+  /* R/L sticking colors — a blue/orange pair that stays distinguishable for
+     the common color-vision deficiencies. Darker in light mode for contrast. */
+  --stick-r: #2563eb;
+  --stick-l: #c2410c;
+  --downbeat-flash: rgba(139, 92, 246, 0.55);
 }
 .dark {
   /* Notation glyphs sit at the muted neutral per DESIGN-v2 §2; the active note
@@ -378,6 +387,11 @@ body,
   --notation-ink: #9ca3af;
   --notation-active: #8b5cf6;
   --notation-active-soft: #a78bfa;
+  --notation-band-opacity: 0.4;
+  --notation-active-text: #ffffff;
+  --stick-r: #60a5fa;
+  --stick-l: #fb923c;
+  --downbeat-flash: rgba(167, 139, 250, 0.7);
 }
 
 .notation-svg :is(path, text, rect) {
@@ -402,7 +416,7 @@ body,
    The band is the only rect we want to NOT inherit the staff ink stroke. */
 .notation-svg .band-layer .highlight-band {
   fill: var(--notation-active);
-  fill-opacity: 0.25;
+  fill-opacity: var(--notation-band-opacity);
   stroke: none;
   transition: opacity 60ms ease-out;
 }
@@ -427,6 +441,35 @@ body,
 .notation-svg .note-active .vf-stem {
   filter: drop-shadow(0 0 4px var(--notation-active))
     drop-shadow(0 0 8px var(--notation-active-soft));
+}
+
+/* The current sticking letter: bold and max-contrast on top of the band — from
+   drumming distance the letter is the thing you're actually reading. */
+.notation-svg .note-active .vf-annotation text {
+  fill: var(--notation-active-text) !important;
+  stroke: none !important;
+  font-weight: 700;
+}
+
+/* R/L sticking colors (Settings → Display). Toggled by a class on <html>. */
+.sticking-colors .notation-svg text.stick-r {
+  fill: var(--stick-r);
+}
+.sticking-colors .notation-svg text.stick-l {
+  fill: var(--stick-l);
+}
+
+/* Downbeat flash (Settings → Display): an inset glow on the notation card,
+   driven per bar by Notation.tsx via the Web Animations API. */
+.downbeat-flash-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 2px var(--downbeat-flash),
+    inset 0 0 36px var(--downbeat-flash);
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* Layer 3 — scale pop on the notehead glyph + stem only. The sticking label

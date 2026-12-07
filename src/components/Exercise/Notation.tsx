@@ -3,6 +3,7 @@ import { useExerciseStore, selectCurrentExercise } from '../../state/exercises';
 import { renderExerciseNotation, NOTATION_HEIGHT } from './renderNotation';
 import { onSchedulerEvent } from '../../audio/scheduler';
 import { SUBDIVISION_LABELS } from '../../types';
+import { usePreferences } from '../../state/preferences';
 
 /** Comfortable horizontal room per note position. The notation renders at this
  *  natural width and is scaled down to fit narrow viewports — below it, VexFlow
@@ -79,6 +80,13 @@ export function Notation() {
         document
           .getElementById(`band-${event.barIndex}-${event.noteIndexInBar}`)
           ?.setAttribute('opacity', '1');
+        // Optional downbeat flash on the card (NotationCard renders the layer).
+        if (event.noteIndexInBar === 0 && usePreferences.getState().downbeatFlash) {
+          document.querySelector('[data-downbeat-flash]')?.animate(
+            [{ opacity: event.barIndex === 0 ? 1 : 0.7 }, { opacity: 0 }],
+            { duration: 260, easing: 'ease-out' },
+          );
+        }
       }
     });
     return () => {

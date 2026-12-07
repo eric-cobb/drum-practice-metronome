@@ -167,6 +167,21 @@ function getAudioContext(): AudioContext {
   return audioContext;
 }
 
+/** Audition the chosen click voice/levels from Settings: one 4/4 bar of 8ths
+ *  at 100 BPM (accent, sub, beat, sub, …). Must be called from a user gesture
+ *  (it may create/resume the AudioContext). No-op while the metronome plays. */
+export function previewClickSound(): void {
+  if (useMetronomeStore.getState().isPlaying) return;
+  const ctx = getAudioContext();
+  void ctx.resume();
+  const step = 60 / 100 / 2;
+  const t0 = ctx.currentTime + 0.05;
+  for (let i = 0; i < 8; i++) {
+    const type = i === 0 ? 'accent' : i % 2 === 0 ? 'beat' : 'sub';
+    playClick(ctx, t0 + i * step, type);
+  }
+}
+
 /** Run `fn` at AudioContext time `time` rather than now — we schedule up to
  *  100ms early, so a timed callback keeps store/visual updates in sync with
  *  what the user actually hears, without the 25ms loop touching React. */
