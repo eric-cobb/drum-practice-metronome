@@ -41,11 +41,12 @@ function envelope(
   time: number,
   peak: number,
   decay: number,
+  dest: AudioNode = ctx.destination,
 ): GainNode {
   const g = ctx.createGain();
   g.gain.setValueAtTime(peak, time);
   g.gain.exponentialRampToValueAtTime(0.0001, time + decay);
-  g.connect(ctx.destination);
+  g.connect(dest);
   return g;
 }
 
@@ -82,51 +83,51 @@ function noiseBuffer(ctx: AudioContext): AudioBuffer {
  *  gains are tuned so every voice sits at roughly the classic click's loudness. */
 const VOICES: Record<
   ClickSound,
-  (ctx: AudioContext, time: number, type: ClickType, peak: number) => void
+  (ctx: AudioContext, time: number, type: ClickType, peak: number, dest: AudioNode) => void
 > = {
   // The original sharp square-wave click.
-  classic: (ctx, time, type, peak) => {
-    const g = envelope(ctx, time, peak, 0.04);
+  classic: (ctx, time, type, peak, dest) => {
+    const g = envelope(ctx, time, peak, 0.04, dest);
     osc(ctx, 'square', CLICKS[type].freq, g, time, 0.05);
   },
   // Hollow, woody knock: a sine fundamental plus an inharmonic overtone, short
   // decay. Rounder than the square wave, and it sits above a snare well.
-  woodblock: (ctx, time, type, peak) => {
+  woodblock: (ctx, time, type, peak, dest) => {
     const f = 1100 * PITCH[type];
-    const g = envelope(ctx, time, peak * 1.6, 0.07);
+    const g = envelope(ctx, time, peak * 1.6, 0.07, dest);
     osc(ctx, 'sine', f, g, time, 0.08);
-    const g2 = envelope(ctx, time, peak * 0.6, 0.03);
+    const g2 = envelope(ctx, time, peak * 0.6, 0.03, dest);
     osc(ctx, 'sine', f * 2.76, g2, time, 0.04);
   },
   // Stick-on-rim tick: band-passed noise burst with a faint pitched body.
-  stick: (ctx, time, type, peak) => {
+  stick: (ctx, time, type, peak, dest) => {
     const src = ctx.createBufferSource();
     src.buffer = noiseBuffer(ctx);
     const bp = ctx.createBiquadFilter();
     bp.type = 'bandpass';
     bp.frequency.value = 3800 * PITCH[type];
     bp.Q.value = 1.2;
-    const g = envelope(ctx, time, peak * 3, 0.025);
+    const g = envelope(ctx, time, peak * 3, 0.025, dest);
     src.connect(bp).connect(g);
     src.start(time);
     src.stop(time + 0.04);
-    const body = envelope(ctx, time, peak * 0.5, 0.02);
+    const body = envelope(ctx, time, peak * 0.5, 0.02, dest);
     osc(ctx, 'triangle', 1800 * PITCH[type], body, time, 0.03);
   },
   // Two detuned squares through a band-pass, the classic drum-machine cowbell.
-  cowbell: (ctx, time, type, peak) => {
+  cowbell: (ctx, time, type, peak, dest) => {
     const bp = ctx.createBiquadFilter();
     bp.type = 'bandpass';
     bp.frequency.value = 2600 * PITCH[type];
     bp.Q.value = 0.9;
-    const g = envelope(ctx, time, peak * 1.4, type === 'sub' ? 0.09 : 0.18);
+    const g = envelope(ctx, time, peak * 1.4, type === 'sub' ? 0.09 : 0.18, dest);
     bp.connect(g);
     osc(ctx, 'square', 562 * PITCH[type], bp, time, 0.2);
     osc(ctx, 'square', 845 * PITCH[type], bp, time, 0.2);
   },
   // Soft electronic beep: pure sine, slightly longer.
-  beep: (ctx, time, type, peak) => {
-    const g = envelope(ctx, time, peak * 1.5, 0.08);
+  beep: (ctx, time, type, peak, dest) => {
+    const g = envelope(ctx, time, peak * 1.5, 0.08, dest);
     osc(ctx, 'sine', 1320 * PITCH[type], g, time, 0.09);
   },
 };
@@ -141,10 +142,11 @@ export function playClick(
   time: number,
   type: ClickType,
   sound: ClickSound = usePreferences.getState().clickSound,
+  dest: AudioNode = ctx.destination,
 ): void {
   const peak = clickGain(type);
   if (peak <= 0.0001) return;
-  VOICES[sound](ctx, time, type, peak);
+  VOICES[sound](ctx, time, type, peak, dest);
 }
 
 // Ascending A-major triad (A5 / C#6 / E6) — a brief, pleasant chime that's

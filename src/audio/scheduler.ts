@@ -156,7 +156,9 @@ function applyRamp(audioTime: number): boolean {
   return rampReachedEnd(ramp, rampStepsApplied);
 }
 
-function getAudioContext(): AudioContext {
+/** The app's single AudioContext (created on first use). Exported for the MIDI
+ *  layer, which converts hit timestamps onto this clock, and for calibration. */
+export function getAudioContext(): AudioContext {
   if (!audioContext) {
     const Ctor =
       window.AudioContext ??
