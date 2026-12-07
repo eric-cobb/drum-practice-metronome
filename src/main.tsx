@@ -5,11 +5,14 @@ import App from './App.tsx';
 import { initTheme } from './state/theme';
 import { initPreferences } from './state/preferences';
 import { registerServiceWorker } from './pwa';
+import { initMidi } from './state/midi';
 
 // Apply the persisted theme before first paint to avoid a flash of the wrong one.
 initTheme();
 initPreferences();
 registerServiceWorker();
+initMidi();
+if (import.meta.env.DEV) void import('./midi/devHooks');
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
