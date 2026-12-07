@@ -21,7 +21,10 @@ export function TimingProgress({ sessions, now }: { sessions: Session[]; now: nu
   const [picked, setPicked] = useState<string | null>(null);
   if (items.length === 0) return null;
 
-  const key = picked && items.some((i) => i.key === picked) ? picked : items[0].key;
+  // Default to the most recent item that has a trend to show (2+ sessions);
+  // a lone dot is a poor first impression. Items are sorted newest first.
+  const fallback = (items.find((i) => i.sessions >= 2) ?? items[0]).key;
+  const key = picked && items.some((i) => i.key === picked) ? picked : fallback;
   return (
     <section className="flex flex-col gap-3" aria-label="Timing progress">
       <h2 className="text-[13px] font-medium text-fg">Timing progress</h2>

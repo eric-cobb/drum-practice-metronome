@@ -41,7 +41,7 @@ export function SubdivisionPill() {
                   className={cn(
                     'h-9 rounded-[8px] px-3 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
                     selected
-                      ? 'bg-accent-gradient text-white'
+                      ? 'bg-accent-gradient-strong text-white'
                       : 'surface-deep text-fg-secondary hover:brightness-110',
                   )}
                 >

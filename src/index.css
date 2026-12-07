@@ -63,6 +63,9 @@
 
   /* Accent gradients are theme-invariant (read well on both backgrounds). */
   --accent-gradient: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%);
+  /* Deeper ends of the same hues, for surfaces that carry white text: the
+     cyan end of --accent-gradient is only 2.4:1 against white. */
+  --accent-gradient-strong: linear-gradient(135deg, #7c3aed 0%, #0e7490 100%);
   --accent-gradient-soft: linear-gradient(
     135deg,
     rgba(124, 58, 237, 0.18) 0%,
@@ -72,8 +75,9 @@
   /* Text (light) */
   --fg: #0f1018;
   --fg-secondary: #374151;
-  --fg-tertiary: #6b7280;
-  --fg-muted: #9ca3af;
+  --fg-tertiary: #5b6271;
+  /* Muted is for helper text, so it still has to read: ≥4.5:1 on white cards. */
+  --fg-muted: #6b7280;
 
   /* Lines / borders (light) */
   --border-subtle: rgba(0, 0, 0, 0.06);
@@ -97,6 +101,8 @@
 
   /* Exercise-selector pointer arrow fill = top of the elevated surface (light). */
   --popover-arrow-bg: #ffffff;
+  /* Bottom of the canvas, for the phone transport bar's scroll fade. */
+  --transport-fade: #f0f1f8;
 
   /* Accent/gold/danger text — darkened for contrast on light surfaces. */
   --accent-text: #7c3aed;
@@ -113,8 +119,9 @@
 
   --fg: #ffffff;
   --fg-secondary: #cbd5e1;
-  --fg-tertiary: #94a3b8;
-  --fg-muted: #6b7280;
+  --fg-tertiary: #a7b2c4;
+  /* ≥5:1 on every dark surface (was #6b7280 at 3.9:1). */
+  --fg-muted: #8b93a3;
 
   --border-subtle: #1f2030;
   --border-visible: #2d2e3d;
@@ -134,6 +141,7 @@
   --nav-active: #c4b5fd;
 
   --popover-arrow-bg: #22232f;
+  --transport-fade: #08090f;
 
   /* The original dark-mode accent/gold/danger text values (DESIGN-v2 §2). */
   --accent-text: #c4b5fd;
@@ -150,6 +158,9 @@
 /* Accent-gradient helpers (the gradient isn't a Tailwind color utility). */
 .bg-accent-gradient {
   background-image: var(--accent-gradient);
+}
+.bg-accent-gradient-strong {
+  background-image: var(--accent-gradient-strong);
 }
 .bg-accent-gradient-soft {
   background-image: var(--accent-gradient-soft);

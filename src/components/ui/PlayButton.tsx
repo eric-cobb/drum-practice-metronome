@@ -7,7 +7,7 @@ interface PlayButtonProps {
   onClick: () => void;
   /** Free mode is the larger composition; Exercise mode is smaller
    *  (DESIGN-v2 §6: 184px vs 152px diameter). */
-  size?: 'free' | 'exercise';
+  size?: 'free' | 'exercise' | 'compact';
   /** Ref to the inner <button>, so callers can drive the beat-indicator pulse
    *  (Practice) without the primitive owning store state. */
   buttonRef?: Ref<HTMLButtonElement>;
@@ -19,6 +19,7 @@ interface PlayButtonProps {
 const DIAMETER: Record<NonNullable<PlayButtonProps['size']>, number> = {
   free: 184,
   exercise: 152,
+  compact: 64,
 };
 
 /** The signature element: gradient face with an atmospheric bloom behind it and
