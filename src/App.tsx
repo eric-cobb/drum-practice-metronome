@@ -11,6 +11,7 @@ import { useModeStore } from './state/mode';
 import { loadFreeConfig, saveFreeConfig } from './state/freeConfig';
 import { initTransport } from './audio/transport';
 import { initSessionRecorder } from './audio/sessionRecorder';
+import { initTracking } from './tracking/tracker';
 import { requestPersistentStorage } from './db/persistence';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useWakeLock } from './hooks/useWakeLock';
@@ -45,6 +46,7 @@ export default function App() {
       })
       .catch((err) => console.error('Set loading failed; using bundled only.', err));
     initTransport();
+    initTracking();
     initSessionRecorder();
     void loadSessions().catch((err) =>
       console.error('Session history unavailable (IndexedDB blocked?).', err),
