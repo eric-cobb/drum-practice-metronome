@@ -15,6 +15,7 @@ import {
 import type { Mode } from '../../types';
 import { Button, cn } from '../ui';
 import { StatCards } from '../History/StatCards';
+import { TimingProgress } from '../History/TimingProgress';
 import { SessionRow } from '../History/SessionRow';
 import { newBestSessionIds } from '../History/stats';
 
@@ -116,6 +117,10 @@ export function HistoryView() {
 
           <div className="mt-6">
             <StatCards sessions={sessions} now={now} />
+          </div>
+
+          <div className="mt-8">
+            <TimingProgress sessions={sessions} now={now} />
           </div>
 
           <div className="mt-8">

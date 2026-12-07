@@ -6,6 +6,7 @@ import { PlayControl } from './PlayControl';
 import { RepControl } from './RepControl';
 import { RepProgressBar } from './RepProgressBar';
 import { ExerciseNotesCard } from './ExerciseNotesCard';
+import { TimingHud } from './TimingHud';
 
 /** Exercise-mode Practice body (DESIGN-v2 §5): notation canvas, info strip, the
  *  play composition (BPM · play · reps), and the exercise notes card. */
@@ -52,6 +53,7 @@ export function ExerciseMode() {
         </div>
       </div>
 
+      <TimingHud />
       <ExerciseNotesCard />
     </div>
   );

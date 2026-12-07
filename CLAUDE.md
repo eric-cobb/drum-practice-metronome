@@ -117,6 +117,8 @@ src/
   db/
     schema.ts           # Dexie schema (sessions, exerciseProgress, userSets)
     persistence.ts      # navigator.storage.persist() request + status
+  midi/                 # Web MIDI input, drum map, clock sync, calibration (SPEC §14)
+  tracking/             # matcher, summary, trends, hit logs, live tracker (SPEC §14)
   hooks/
     useMediaQuery.ts    # desktop/mobile branch for the selector
     useKeyboardShortcuts.ts # global keyboard shortcuts
@@ -198,5 +200,7 @@ Build in this order. Don't start a phase until the previous one is complete and 
 9. **Phase 9**: Polish (tap tempo, pre-roll countdown, keyboard shortcuts, guided tour for Free and Practice modes per SPEC §13)
 10. **Phase 10**: Multi-voice schema and renderer (v2 schema in SPEC §12). Expand `PatternEvent` to support multiple drum voices, accents, ghost notes, ornaments. Expand notation rendering to a 5-line drum staff with voice-specific noteheads and stem directions. Add accent-based click volume modulation. Migration function for v1→v2 at load time. JSON authored by hand in this phase.
 11. **Phase 11**: In-app pattern editor (visual sticking/voice grid, live VexFlow preview, save to IndexedDB user-data overlay store)
+12. **Phase 12**: MIDI performance tracking (SPEC §14): e-kit input, pad mapping, latency calibration, scoring against the grid/exercise, live HUD + notation verdicts, per-session summary + hit logs, History timing progress
+13. **Phase 13** (planned): Song mode — local audio file, tap-along beat map, section/fill markers, per-section reports. Lifts the "backing tracks" out-of-scope item for this feature only; still no audio recording
 
 Exercise mode (Phases 3-5) is prioritized ahead of dropout/ramp because it's the user's primary use case. Multi-voice support (Phase 10) is the gateway to Syncopation, Master Studies, and groove-based books.
