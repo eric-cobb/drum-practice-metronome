@@ -768,7 +768,39 @@ On validation failure, return a structured error with a specific message (e.g., 
 
 **No backend**: zero deployment, zero auth, zero ongoing service. JSON export covers backup.
 
+## Performance tracking (MIDI, SPEC §14)
+
+```
+kit ──MIDI──▶ midi/midiInput.ts ──▶ state/midi.ts (pad map, learn) ──▶ onDrumHit
+                                                                         │
+scheduler.scheduleMainTick ──onGridTick (schedule time)──┐              │
+                                                         ▼              ▼
+                                              tracking/tracker.ts ── Matcher (pure)
+                                                 │        │               │
+                                   live store (HUD)  onTrackingEvent   finishTracking()
+                                                          │               │
+                                                 Notation verdict marks   sessionRecorder → Session.performance + hitLogs
+```
+
+### Clock sync
+
+MIDI events carry a `timeStamp` on the `performance.now()` clock (ms); clicks live on the AudioContext clock (s). `midi/clock.ts` converts with `ctx.getOutputTimestamp()`, which gives a simultaneous reading of both clocks. `contextTime` there is the audio time currently coming out of the speakers, so a hit converted this way is compared with the click *as heard*, not as scheduled. What's left (kit trigger latency, Bluetooth, anything unreported) is one calibrated `latencyMs` subtracted from every hit. Conversion is re-read per hit because the clocks drift. Fallback before the context produces output: `currentTime` vs `performance.now()`.
+
+### Why grid ticks are published at schedule time
+
+`SchedulerEvent`s fire at play time (via `atPlayTime`) for visuals. Scoring needs the opposite: a hit that's 30 ms early arrives *before* its slot sounds, so the slot must already exist. `onGridTick` fires inside `scheduleMainTick`, ~100 ms ahead. It's a separate listener set because the Notation listener clears the playhead on every `SchedulerEvent`.
+
+### Matcher
+
+`tracking/matcher.ts` is pure and online: `addSlot`, `addHit` (returns a verdict immediately), `sweep(now)` (finalizes slots whose window closed, producing misses), `truncateAfter(t)` (drops lookahead slots on Stop). Windows are half the grid spacing (capped at 120 ms), so they never overlap and each hit has at most one candidate slot. Tests drive it with synthetic slots/hits (`tracking.test.ts`); the browser has a simulated drummer (`window.__itp.autoPlay`, dev only) for end-to-end checks.
+
+### Persistence
+
+The summary (`Session.performance`) rides on the session row, so History, export and import handle it with no extra work. The per-hit log goes to a separate `hitLogs` table (Dexie v4) so the session list never loads it. Trends (`tracking/trends.ts`) are pure functions over the session list.
+
 ## Future: audio analysis (v2, not in v1 scope)
+
+> For e-kit players, MIDI tracking (above) now covers in-browser timing analysis. The offline audio pipeline below is still the route for acoustic kits recorded in Logic Pro.
 
 The metronome can optionally export a click schedule JSON on stop. The user records audio separately in Logic Pro. A standalone Python tool (Librosa + madmom) ingests the wav plus the click schedule, performs onset detection, aligns to the schedule, and computes per-note timing drift. Stays in Python, not in the web app.
 

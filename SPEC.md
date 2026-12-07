@@ -703,3 +703,58 @@ Each step's body should be one or two short sentences. Long explanations defeat 
 
 These can be added later without restructuring the tour itself.
 
+
+## 14. MIDI Performance Tracking (Phase 12)
+
+Score the drummer's actual playing from an electronic kit (USB/MIDI) against the click and the exercise, and track timing over weeks. Everything stays in the browser: no audio is recorded; MIDI hits are the record.
+
+### Connecting a kit
+
+- Web MIDI (`navigator.requestMIDIAccess({ sysex: false })`). Available in Chrome, Edge and Firefox on desktop/Android; **not** Safari or any iOS browser. Settings says so instead of showing a broken control.
+- Settings → Drum kit (MIDI): Connect, input picker (one input or all), "Score my playing" toggle, a live "Last hit" readout (voice · note · velocity).
+- Once connected, the app reconnects silently on later visits (the browser remembers the permission). Hot-plugging a kit refreshes the input list.
+- Only note-on messages count. Note-off, velocity-0 note-on, CC (hi-hat pedal position) and aftertouch (cymbal chokes) are ignored.
+
+### Pad mapping
+
+- Default map = General MIDI percussion plus the extra notes common e-kits send for rims and edges (e.g. snare rim 40, hi-hat edge 22/26, tom rims 50/47/58).
+- Learn flow: press Learn beside a pad, hit the pad; that note now maps to it. A pad can have several notes (head + rim). Reset restores defaults. Unmapped notes are ignored.
+- Voice families for scoring: open/closed hi-hat count as the same drum; ride bell counts as ride. Hi-hat pedal, kick, snare and each tom are distinct.
+- MIDI can't tell which hand played, so sticking is not scored.
+
+### Latency calibration
+
+- One end-to-end correction (ms) is subtracted from every hit: output latency + kit trigger latency + anything the browser doesn't report.
+- Calibrate: 24 quarter-note clicks at 90 BPM; the first 4 are warm-up. Result = median offset of the remaining hits after trimming outliers (3× MAD). Rejected if fewer than 12 usable hits or spread above ±30 ms. Manual stepper −100…+300 ms.
+
+### Scoring
+
+- **Grid**: every subdivision tick the scheduler schedules becomes a slot (it keeps running through dropout bars, so silent bars are still scored).
+- **Matching**: a hit belongs to the nearest slot within half the grid spacing, capped at ±120 ms. Beyond that it's an extra.
+- **Pattern mode** (Exercise mode): the slot must expect the hit's drum family; each family matches once per slot. Hit on a rest → extra; on a slot expecting another drum → wrong pad. Ornament slots (flam/drag/ruff/buzz) accept grace notes: the hit closest to the slot is the timed note, the others are grace and don't count. Due notes nobody played become misses once the slot's window closes.
+- **Grid mode** (Free mode): any drum matches any slot, once per drum per slot. No misses.
+- **Verdicts**: tight ≤ 10 ms, good ≤ 25 ms, off = matched but further, extra, wrong, grace. Offsets are signed: + late (dragging), − early (rushing).
+- Hits during the count-in are ignored. On Stop, slots scheduled in the lookahead but never sounded are dropped.
+
+### Live feedback
+
+- Timing HUD in Practice (both modes) while a kit is connected with scoring on: in-the-pocket %, feel (on the grid / N ms late / N ms early), misses (pattern) or hits (grid), and a strip of the last 24 hits from −50 to +50 ms with ±10/±25 ms zones. Keeps the last run's numbers after Stop.
+- Notation colors each played note by verdict (tight green / good amber / off or wrong red) and dims missed notes. A note's mark clears one grid step before it comes round again.
+
+### Saved per session
+
+- `Session.performance` (summary; absent when no kit was tracked or fewer than 8 hits matched): mode, latency, hits, expected, misses, extras, wrong pad, mean offset (push/drag), SD (consistency), median |offset|, tight %, pocket % (hits within ±25 ms ÷ (due notes or matched hits) + spurious hits), accuracy % (pattern), velocity mean / evenness (CV of unaccented hits) / accent ratio, per-voice and per-beat-position ("1", "e", "&", "a") offset stats, drift (ms per minute, sessions ≥ 20 s with ≥ 20 hits), per-bar series.
+- `hitLogs` table: the per-hit log (time, offset, velocity, voice, verdict, bar/note), one row per tracked session, deleted with the session. Not included in the JSON export (the summary is, as part of each session).
+
+### Progress over time (History → Timing progress)
+
+- Shown once any session has been tracked.
+- Weekly report: this week (7 days) vs. the 28 days before, per exercise (or named Free-mode session), hit-weighted. An item needs 2+ tracked sessions in the baseline. A change counts only past noise thresholds: consistency ≥ 15 % and ≥ 1.5 ms; pocket ≥ 5 points; |push/drag| ≥ 4 ms. Tempo changes ≥ 5 BPM are noted as context. Items land in Improved, Slipped or (not shown) Steady.
+- "Not practiced lately": exercises practiced before but not in the last 14 days.
+- Per-item charts: in-the-pocket % and consistency (one measure per chart), with hover details (date, value, BPM) and a table view. The biggest beat-position habit is called out ("You drag the “&” by 12 ms on average") when it's ≥ 8 ms over ≥ 20 hits.
+
+### Out of scope for Phase 12 (planned)
+
+- Song mode (Phase 13): play along to a local audio file with a tap-along beat map, section and fill markers, and per-section reports (dragging in the chorus, rushing fills, landing the downbeat after a fill). Later: import a user-owned MIDI drum transcription for exact-part scoring; automatic beat detection.
+- Tempo ladder and spaced review driven by this data.
+- Sticking (hand) analysis.
