@@ -35,3 +35,9 @@ export function formatRelative(ms: number, now: number): string {
   if (day < 7) return `${day}d ago`;
   return new Date(ms).toLocaleDateString(undefined, { dateStyle: 'medium' });
 }
+
+/** Push/drag wording for a mean offset (ms; + late). */
+export function feel(meanMs: number): string {
+  const m = Math.round(meanMs);
+  return Math.abs(m) <= 3 ? 'on the grid' : m > 0 ? `${m} ms late` : `${-m} ms early`;
+}

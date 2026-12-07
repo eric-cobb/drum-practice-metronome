@@ -11,10 +11,11 @@
 import { useMetronomeStore } from '../state/metronome';
 import { useModeStore } from '../state/mode';
 import { useExerciseStore, selectCurrentExercise } from '../state/exercises';
-import { useSessionStore } from '../state/sessions';
+import { useSessionStore, saveHitLog } from '../state/sessions';
 import { useProgressStore } from '../state/progress';
 import { onSchedulerEvent } from './scheduler';
 import { cancelTracking, finishTracking } from '../tracking/tracker';
+import { packHits } from '../tracking/hitLog';
 import type { Session } from '../types';
 
 /** Everything fixed at the moment playback starts. */
@@ -112,6 +113,9 @@ function end(completed: boolean): void {
   void useSessionStore
     .getState()
     .saveSession(session)
+    .then((id) => {
+      if (tracked) return saveHitLog(packHits(id, tracked.matcher.scored));
+    })
     .catch((err) => console.error('Could not save session.', err));
 
   // Update the progress table for exercise sessions (SPEC §7). The set's

@@ -4,7 +4,8 @@ import { useSessionStore, sessionLabel } from '../../state/sessions';
 import { askConfirm } from '../../state/confirm';
 import { SUBDIVISION_LABELS, type Session } from '../../types';
 import { Button } from '../ui';
-import { formatDuration, formatExact, formatRelative } from './format';
+import { feel, formatDuration, formatExact, formatRelative } from './format';
+import type { PerformanceSummary } from '../../tracking/types';
 
 /** Left status indicator: gold diamond for a new best, filled accent circle for
  *  a completed session, empty ring for a stopped one (DESIGN-v2 §6). */
@@ -94,6 +95,9 @@ export function SessionRow({ session, newBest, setTitle, now }: SessionRowProps)
             {session.repsCompleted}/{session.targetReps} · {bpm} BPM
           </span>
           <span className="text-[11px] text-fg-tertiary">
+            {session.performance && (
+              <span className="text-fg-secondary">{session.performance.pocketPct}% pocket · </span>
+            )}
             {formatDuration(session.durationSeconds)} · {formatRelative(session.startTime, now)}
           </span>
         </span>
@@ -120,6 +124,7 @@ export function SessionRow({ session, newBest, setTitle, now }: SessionRowProps)
               </div>
             ))}
           </dl>
+          {session.performance && <PerformanceDetails p={session.performance} />}
           <label className="flex flex-col gap-1 text-sm">
             <span className="text-[10px] font-medium uppercase tracking-[0.08em] text-fg-tertiary">
               Notes
@@ -139,5 +144,48 @@ export function SessionRow({ session, newBest, setTitle, now }: SessionRowProps)
         </div>
       )}
     </li>
+  );
+}
+
+/** Expanded-row timing block for a MIDI-tracked session (SPEC §14). */
+function PerformanceDetails({ p }: { p: PerformanceSummary }) {
+  const rows: [string, string][] = [
+    ['In the pocket', `${p.pocketPct}%`],
+    ['Consistency', `±${p.sdOffsetMs} ms`],
+    ['Feel', feel(p.meanOffsetMs)],
+    ['Within ±10 ms', `${p.tightPct}%`],
+  ];
+  if (p.accuracyPct !== null) rows.push(['Notes played', `${p.accuracyPct}%`]);
+  rows.push(['Misses / extras', `${p.misses} / ${p.extras + p.wrongPad}`]);
+  if (p.velocity) rows.push(['Evenness', `${Math.round(p.velocity.cv * 100)}% velocity spread`]);
+  if (p.velocity?.accentRatio) rows.push(['Accents', `${p.velocity.accentRatio}× louder`]);
+  if (p.driftMsPerMin !== null && Math.abs(p.driftMsPerMin) >= 3) {
+    rows.push(['Drift', `${p.driftMsPerMin > 0 ? 'dragged' : 'rushed'} ${Math.abs(p.driftMsPerMin)} ms/min`]);
+  }
+  const spots = p.byPosition.filter((b) => b.n >= 8);
+  return (
+    <div className="flex flex-col gap-2 rounded-[10px] border border-line px-3 py-2.5">
+      <span className="text-[10px] font-medium uppercase tracking-[0.08em] text-fg-tertiary">
+        Timing (MIDI) · latency correction {p.latencyMs} ms
+      </span>
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">
+        {rows.map(([k, v]) => (
+          <div key={k}>
+            <dt className="text-[10px] text-fg-tertiary">{k}</dt>
+            <dd className="tabular-nums text-fg-secondary">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      {spots.length > 1 && (
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] tabular-nums text-fg-tertiary">
+          <span>By beat position:</span>
+          {spots.map((b) => (
+            <span key={b.label}>
+              <span className="font-medium text-fg-secondary">{b.label}</span> {feel(b.meanOffsetMs)} (±{b.sdOffsetMs})
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
