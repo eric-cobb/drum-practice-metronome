@@ -3,6 +3,7 @@
 // helpers are exported separately and unit-tested (no IndexedDB needed).
 
 import { create } from 'zustand';
+import type { HitLog } from '../tracking/hitLog';
 import { db } from '../db/schema';
 import { readLocal, writeLocal } from '../storage';
 import type { ExerciseSet, Mode, Session, SessionExport } from '../types';
@@ -287,7 +288,8 @@ interface SessionStore {
   /** Load all sessions from IndexedDB (most recent first). */
   load: () => Promise<void>;
   /** Persist a finalized session and prepend it to the in-memory list. */
-  saveSession: (session: Session) => Promise<void>;
+  /** Persist a session; resolves with its new id. */
+  saveSession: (session: Session) => Promise<number>;
   remove: (id: number) => Promise<void>;
   updateNotes: (id: number, notes: string) => Promise<void>;
   /** Import sessions (SPEC §4). `replaceAll` wipes existing first; otherwise new
@@ -304,6 +306,16 @@ interface SessionStore {
  *  `exerciseSetId` index and filters `exerciseId` in JS — that's plenty fast
  *  for personal-use volumes (a method book is rarely more than a few thousand
  *  rows total). */
+/** Store a tracked session's per-hit log (SPEC §14). */
+export async function saveHitLog(log: HitLog): Promise<void> {
+  await db.hitLogs.put(log);
+}
+
+/** The per-hit log for a tracked session, if one was saved (SPEC §14). */
+export async function getHitLog(sessionId: number): Promise<HitLog | undefined> {
+  return db.hitLogs.get(sessionId);
+}
+
 export async function getSessionsByExercise(
   setId: string,
   exerciseId: string,
@@ -351,10 +363,12 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
     set((state) => ({
       sessions: [{ ...session, id }, ...state.sessions].sort(byNewest),
     }));
+    return id;
   },
 
   remove: async (id) => {
     await db.sessions.delete(id);
+    await db.hitLogs.delete(id);
     set((state) => ({ sessions: state.sessions.filter((s) => s.id !== id) }));
   },
 
@@ -369,6 +383,7 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
     let summary: { added: number; skipped: number };
     if (replaceAll) {
       await db.sessions.clear();
+      await db.hitLogs.clear();
       await db.sessions.bulkAdd(imported.map(withoutId));
       summary = { added: imported.length, skipped: 0 };
     } else {
