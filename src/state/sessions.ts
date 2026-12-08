@@ -312,7 +312,9 @@ export async function saveHitLog(log: HitLog): Promise<void> {
 }
 
 /** The per-hit log for a tracked session, if one was saved (SPEC §14). */
-export async function getHitLog(sessionId: number): Promise<HitLog | undefined> {
+export async function getHitLog(
+  sessionId: number,
+): Promise<HitLog | undefined> {
   return db.hitLogs.get(sessionId);
 }
 

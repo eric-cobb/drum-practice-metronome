@@ -90,7 +90,6 @@ interface MetronomeState {
   // dropout. When active, playback starts at ramp.startBpm.
   ramp: RampConfig | null;
 
-
   // Rep counter (SPEC §2)
   barsPerRep: number;
   targetReps: number;

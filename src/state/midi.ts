@@ -17,7 +17,12 @@ import {
 } from '../midi/midiInput';
 import { voiceForNote, type DrumMapOverrides } from '../midi/drumMap';
 
-export type MidiStatus = 'unsupported' | 'idle' | 'connecting' | 'ready' | 'denied';
+export type MidiStatus =
+  | 'unsupported'
+  | 'idle'
+  | 'connecting'
+  | 'ready'
+  | 'denied';
 
 interface MidiSettings {
   /** Reconnect at startup (set once the user has connected successfully). */
@@ -50,17 +55,29 @@ export function parseMidiSettings(raw: string | null): MidiSettings {
     const r = o as Record<string, unknown>;
     const overrides: DrumMapOverrides = {};
     if (r.overrides && typeof r.overrides === 'object') {
-      for (const [k, v] of Object.entries(r.overrides as Record<string, unknown>)) {
+      for (const [k, v] of Object.entries(
+        r.overrides as Record<string, unknown>,
+      )) {
         const n = Number(k);
-        if (Number.isInteger(n) && n >= 0 && n <= 127 && (v === null || typeof v === 'string')) {
+        if (
+          Number.isInteger(n) &&
+          n >= 0 &&
+          n <= 127 &&
+          (v === null || typeof v === 'string')
+        ) {
           overrides[n] = v as Voice | null;
         }
       }
     }
     return {
-      autoConnect: typeof r.autoConnect === 'boolean' ? r.autoConnect : DEFAULTS.autoConnect,
+      autoConnect:
+        typeof r.autoConnect === 'boolean'
+          ? r.autoConnect
+          : DEFAULTS.autoConnect,
       trackingEnabled:
-        typeof r.trackingEnabled === 'boolean' ? r.trackingEnabled : DEFAULTS.trackingEnabled,
+        typeof r.trackingEnabled === 'boolean'
+          ? r.trackingEnabled
+          : DEFAULTS.trackingEnabled,
       inputId: typeof r.inputId === 'string' ? r.inputId : DEFAULTS.inputId,
       overrides,
       latencyMs:
@@ -149,7 +166,10 @@ export const useMidiStore = create<MidiState>((set, get) => ({
     persist(get());
   },
   setLatency: (ms, calibrated) => {
-    set({ latencyMs: Math.round(ms), calibratedAt: calibrated ? Date.now() : get().calibratedAt });
+    set({
+      latencyMs: Math.round(ms),
+      calibratedAt: calibrated ? Date.now() : get().calibratedAt,
+    });
     persist(get());
   },
 }));
@@ -185,10 +205,14 @@ export function initMidi(): void {
       persist(useMidiStore.getState());
       return;
     }
-    const hit: DrumHit = { ...raw, voice: voiceForNote(raw.note, state.overrides) };
+    const hit: DrumHit = {
+      ...raw,
+      voice: voiceForNote(raw.note, state.overrides),
+    };
     useMidiStore.setState({ lastHit: hit });
     drumHitListeners.forEach((l) => l(hit));
   });
 
-  if (useMidiStore.getState().autoConnect) void useMidiStore.getState().connect();
+  if (useMidiStore.getState().autoConnect)
+    void useMidiStore.getState().connect();
 }

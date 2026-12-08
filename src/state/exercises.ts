@@ -42,6 +42,8 @@ import { useMetronomeStore } from './metronome';
 import { useProgressStore } from './progress';
 import { useSessionStore } from './sessions';
 import { lastCompletedSession, startingBpm } from './tempoProgression';
+import { appTempo } from './appTempo';
+export { appTempo, isAppTempoChange } from './appTempo';
 import { readLocal, writeLocal } from '../storage';
 
 export const COUNT_IN_BARS_MIN = 1;
@@ -61,24 +63,6 @@ function readActiveSetId(): string | null {
 function writeActiveSetId(id: string): void {
   writeLocal(ACTIVE_SET_KEY, id);
 }
-/** Coerce one persisted SetState, dropping anything malformed so corrupt
- *  localStorage can't feed a NaN BPM or missing exercise id into the store. */
-// Tempo changes the app makes itself (loading an exercise, the progression
-// step-up, restoring a saved tempo) run inside `appTempo`, so the App's BPM
-// subscriber can tell them apart from a tempo the user set by hand, which is
-// remembered per exercise (SetState.manualBpm).
-let appTempoDepth = 0;
-export function isAppTempoChange(): boolean {
-  return appTempoDepth > 0;
-}
-export function appTempo(fn: () => void): void {
-  appTempoDepth += 1;
-  try {
-    fn();
-  } finally {
-    appTempoDepth -= 1;
-  }
-}
 
 function sanitizeManualBpm(
   value: unknown,
@@ -94,6 +78,8 @@ function sanitizeManualBpm(
   return out;
 }
 
+/** Coerce one persisted SetState, dropping anything malformed so corrupt
+ *  localStorage can't feed a NaN BPM or missing exercise id into the store. */
 function sanitizeSetState(setId: string, value: unknown): SetState | null {
   if (typeof value !== 'object' || value === null) return null;
   const v = value as Record<string, unknown>;
@@ -159,8 +145,9 @@ function buildSummaries(
 // --- Types -------------------------------------------------------------------
 
 interface NavOptions {
-  /** Preserve the live BPM instead of resetting to the exercise's recommended
-   *  tempo — used for auto-advance / count-in transitions (SPEC §7). */
+  /** Keep the live BPM instead of resetting to the exercise's recommended
+   *  tempo — used for auto-advance / count-in transitions (SPEC §7). The
+   *  exercise's history tempo (tempoProgression.ts) still wins. */
   preserveBpm?: boolean;
 }
 
@@ -556,16 +543,18 @@ export const useExerciseStore = create<ExerciseState>((set, get) => {
       const exercise = selectCurrentExercise(state);
       if (!exercise || !state.loadedSet) return;
       const loadedSet = state.loadedSet;
+      // Your history for this exercise (last completed + 5, or a tempo you
+      // set by hand since) wins. Without one, auto-advance carries the live
+      // tempo (SPEC §7) and a fresh load uses the exercise's default.
+      const history = get().historyBpm();
+      const bpm =
+        history ??
+        (options?.preserveBpm
+          ? undefined
+          : (exercise.recommendedBpm ?? loadedSet.defaultBpm));
       appTempo(() =>
         useMetronomeStore.getState().applyConfig({
-          ...(options?.preserveBpm
-            ? {}
-            : {
-                bpm:
-                  get().historyBpm() ??
-                  exercise.recommendedBpm ??
-                  loadedSet.defaultBpm,
-              }),
+          ...(bpm !== undefined ? { bpm } : {}),
           timeSignature: exercise.timeSignature,
           subdivision: exercise.subdivision,
           barsPerRep: exercise.pattern.length,

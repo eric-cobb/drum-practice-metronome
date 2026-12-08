@@ -61,7 +61,8 @@ export function parsePreferences(raw: string | null): Preferences {
   let o: Record<string, unknown> = {};
   try {
     const parsed: unknown = raw ? JSON.parse(raw) : {};
-    if (parsed && typeof parsed === 'object') o = parsed as Record<string, unknown>;
+    if (parsed && typeof parsed === 'object')
+      o = parsed as Record<string, unknown>;
   } catch {
     /* corrupt — fall back to defaults */
   }
@@ -81,11 +82,17 @@ export function parsePreferences(raw: string | null): Preferences {
 }
 
 interface PreferencesState extends Preferences {
-  setPreference: <K extends keyof Preferences>(key: K, value: Preferences[K]) => void;
+  setPreference: <K extends keyof Preferences>(
+    key: K,
+    value: Preferences[K],
+  ) => void;
 }
 
 function applyDisplayClasses(p: Preferences): void {
-  document.documentElement.classList.toggle('sticking-colors', p.stickingColors);
+  document.documentElement.classList.toggle(
+    'sticking-colors',
+    p.stickingColors,
+  );
 }
 
 export const usePreferences = create<PreferencesState>((set, get) => ({
