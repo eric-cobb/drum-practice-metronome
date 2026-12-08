@@ -10,6 +10,8 @@ import {
 } from './exercises';
 import { useMetronomeStore } from './metronome';
 import { useModeStore } from './mode';
+import { useSessionStore } from './sessions';
+import type { Session } from '../types';
 
 // Zustand stores are singletons, so reset the relevant slices before each test.
 // Also wipe persisted SetState so the bundled set starts at exercise 0.
@@ -30,6 +32,7 @@ beforeEach(async () => {
   // Dexie's userSets table is empty so this resolves quickly.
   await useExerciseStore.getState().initSets();
   useModeStore.setState({ mode: 'free', freeSnapshot: null });
+  useSessionStore.setState({ sessions: [] });
 });
 
 const currentId = () => useExerciseStore.getState().currentExerciseId;
@@ -106,6 +109,42 @@ describe('advancing across exercises', () => {
     expect(m.targetReps).toBe(next.targetReps ?? set.defaultTargetReps);
   });
 
+  it("uses the next exercise's history tempo over the live BPM", () => {
+    useExerciseStore.getState().setExerciseById(exerciseAt(0));
+    const set = useExerciseStore.getState().loadedSet!;
+    const next = set.exercises[1];
+    useSessionStore.setState({
+      sessions: [
+        {
+          startTime: 1_000,
+          endTime: 61_000,
+          durationSeconds: 60,
+          mode: 'exercise',
+          exerciseName: '',
+          exerciseSetId: set.id,
+          exerciseId: next.id,
+          exerciseDisplayName: next.name,
+          startBpm: 80,
+          endBpm: 80,
+          timeSignature: next.timeSignature,
+          subdivision: next.subdivision,
+          barsPerRep: next.pattern.length,
+          targetReps: 20,
+          repsCompleted: 20,
+          dropoutConfig: null,
+          rampConfig: null,
+          completed: true,
+        } as Session,
+      ],
+    });
+    useMetronomeStore.getState().setBpm(65);
+
+    useExerciseStore.getState().nextExercise({ preserveBpm: true });
+
+    expect(currentId()).toBe(next.id);
+    expect(useMetronomeStore.getState().bpm).toBe(85);
+  });
+
   it('resets BPM to the exercise default on a plain (manual) move', () => {
     useExerciseStore.getState().setExerciseById(exerciseAt(0));
     useMetronomeStore.getState().setBpm(112);
@@ -156,7 +195,9 @@ describe('SetState persistence (SPEC §7)', () => {
     const raw = localStorage.getItem('metronome-set-states');
     expect(raw).not.toBeNull();
     const states = JSON.parse(raw!);
-    expect(states['foundational-rudiments'].currentExerciseId).toBe(exerciseAt(2));
+    expect(states['foundational-rudiments'].currentExerciseId).toBe(
+      exerciseAt(2),
+    );
   });
 
   it('restores currentExerciseId on the next initSets', async () => {

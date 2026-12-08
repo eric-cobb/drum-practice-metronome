@@ -23,6 +23,7 @@
 // the store, to avoid a React re-render on every sixteenth.
 
 import { useMetronomeStore } from '../state/metronome';
+import { appTempo } from '../state/appTempo';
 import { playClick, playCompletion } from './sounds';
 import { getBeatGrouping, subdivisionsPerPulse } from '../meter';
 import {
@@ -141,7 +142,11 @@ function refreshDropoutForBar(barIndex: number): void {
   } else if (cfg.mode === 'scheduled') {
     dropoutMuted = scheduledMuted(barIndex, cfg.barsOn, cfg.barsOff);
   } else {
-    const { muted, state } = stepRandomDropout(dropoutRandomState, cfg, Math.random);
+    const { muted, state } = stepRandomDropout(
+      dropoutRandomState,
+      cfg,
+      Math.random,
+    );
     dropoutRandomState = state;
     dropoutMuted = muted;
   }
@@ -172,7 +177,9 @@ function applyRamp(audioTime: number): boolean {
 
   if (steps !== rampStepsApplied) {
     rampStepsApplied = steps;
-    useMetronomeStore.getState().setBpm(rampBpmForSteps(ramp, steps));
+    appTempo(() =>
+      useMetronomeStore.getState().setBpm(rampBpmForSteps(ramp, steps)),
+    );
   }
   return rampReachedEnd(ramp, rampStepsApplied);
 }
@@ -225,7 +232,11 @@ function ensureVisibilityHandler(): void {
   if (visibilityHandlerRegistered) return;
   visibilityHandlerRegistered = true;
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState !== 'visible' || timerId === null || !audioContext) {
+    if (
+      document.visibilityState !== 'visible' ||
+      timerId === null ||
+      !audioContext
+    ) {
       return;
     }
     if (nextNoteTime < audioContext.currentTime) {
@@ -327,7 +338,11 @@ function scheduleLeadInTick(time: number): void {
 
   const isPulse = leadInDone % subsPerPulse === 0;
   const pulseInBar = Math.floor(leadInDone / subsPerPulse) % pulsesPerBar;
-  playClick(ctx, time, isPulse ? (pulseInBar === 0 ? 'accent' : 'beat') : 'sub');
+  playClick(
+    ctx,
+    time,
+    isPulse ? (pulseInBar === 0 ? 'accent' : 'beat') : 'sub',
+  );
 
   // The count display + beat indicator update only on the felt pulse.
   if (!isPulse) return;
@@ -405,7 +420,8 @@ function processTick(): boolean {
   // current tempo. Returns whether the ramp has reached its end BPM.
   const rampAtEnd = applyRamp(nextNoteTime);
 
-  const { autoStop, barsPerRep, targetReps, ramp } = useMetronomeStore.getState();
+  const { autoStop, barsPerRep, targetReps, ramp } =
+    useMetronomeStore.getState();
   if (isDownbeat(position)) {
     // Whichever stop condition hits first ends the session (SPEC §6).
     const repTargetHit =
@@ -451,7 +467,7 @@ export async function startMetronome(opts?: {
   // A ramped session starts at the ramp's start BPM. Set it before emitting
   // 'start' below so the session recorder captures it as startBpm.
   const ramp = useMetronomeStore.getState().ramp;
-  if (ramp) useMetronomeStore.getState().setBpm(ramp.startBpm);
+  if (ramp) appTempo(() => useMetronomeStore.getState().setBpm(ramp.startBpm));
 
   const leadInBars = opts?.leadInBars ?? 0;
   if (leadInBars > 0) {
@@ -524,7 +540,7 @@ export function resetReps(): void {
   resetDropout();
   resetRamp();
   const ramp = useMetronomeStore.getState().ramp;
-  if (ramp) useMetronomeStore.getState().setBpm(ramp.startBpm);
+  if (ramp) appTempo(() => useMetronomeStore.getState().setBpm(ramp.startBpm));
   useMetronomeStore.getState().setCurrentRep(1);
 }
 
