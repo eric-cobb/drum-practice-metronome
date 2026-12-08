@@ -31,13 +31,21 @@ export function InfoStrip() {
   ];
 
   return (
-    <ul className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-fg-secondary" aria-label="Exercise details">
+    <ul
+      className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-fg-secondary"
+      aria-label="Exercise details"
+    >
       {items.map((item, i) => (
         <li
           key={item.text}
-          className={cn('flex items-center gap-2.5', item.phoneHidden && 'max-sm:hidden')}
+          className={cn(
+            'flex items-center gap-2.5',
+            item.phoneHidden && 'max-sm:hidden',
+          )}
         >
-          {i > 0 && <span className="h-1 w-1 rounded-full bg-fg-muted" aria-hidden />}
+          {i > 0 && (
+            <span className="h-1 w-1 rounded-full bg-fg-muted" aria-hidden />
+          )}
           {item.text}
         </li>
       ))}

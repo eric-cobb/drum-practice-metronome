@@ -76,17 +76,23 @@ export function SelectorBody({ close }: { close: () => void }) {
     () => progressBySet[activeSetId] ?? {},
     [progressBySet, activeSetId],
   );
-  const sectionsCollapsedForSet = setStates[activeSetId]?.sectionsCollapsed ?? {};
+  const sectionsCollapsedForSet =
+    setStates[activeSetId]?.sectionsCollapsed ?? {};
 
   const [search, setSearch] = useState('');
   const searchActive = search.trim().length > 0;
 
   // Per-set completion counts for the set picker summary.
-  const [completionBySet, setCompletionBySet] = useState<Record<string, number>>({});
+  const [completionBySet, setCompletionBySet] = useState<
+    Record<string, number>
+  >({});
   useEffect(() => {
     let cancelled = false;
     Promise.all(
-      availableSets.map(async (s) => ({ id: s.id, n: await getCompletedCountDb(s.id) })),
+      availableSets.map(async (s) => ({
+        id: s.id,
+        n: await getCompletedCountDb(s.id),
+      })),
     ).then((rows) => {
       if (cancelled) return;
       const next: Record<string, number> = {};
@@ -130,7 +136,9 @@ export function SelectorBody({ close }: { close: () => void }) {
 
   if (!loadedSet || !currentExercise) {
     return (
-      <p className="py-6 text-center text-sm text-fg-tertiary">No exercise set loaded.</p>
+      <p className="py-6 text-center text-sm text-fg-tertiary">
+        No exercise set loaded.
+      </p>
     );
   }
 
@@ -156,7 +164,12 @@ export function SelectorBody({ close }: { close: () => void }) {
       />
 
       <label className="surface-deep flex h-9 items-center gap-2 rounded-[8px] px-3">
-        <Search size={16} strokeWidth={1.5} className="text-fg-tertiary" aria-hidden />
+        <Search
+          size={16}
+          strokeWidth={1.5}
+          className="text-fg-tertiary"
+          aria-hidden
+        />
         <input
           type="search"
           value={search}
@@ -169,9 +182,7 @@ export function SelectorBody({ close }: { close: () => void }) {
 
       {!searchActive && recentExercises.length > 0 && (
         <section className="flex flex-col gap-2">
-          <div className="text-xs font-medium text-fg-tertiary">
-            Recent
-          </div>
+          <div className="text-xs font-medium text-fg-tertiary">Recent</div>
           <div className="flex flex-col gap-0.5">
             {recentExercises.map((ex) => {
               const isCurrent = ex.id === currentExerciseId;
@@ -180,7 +191,11 @@ export function SelectorBody({ close }: { close: () => void }) {
                   key={ex.id}
                   number={ex.number}
                   name={ex.name}
-                  state={tileStateFor(progressForActiveSet[ex.id], loadedSet.defaultBpm, isCurrent)}
+                  state={tileStateFor(
+                    progressForActiveSet[ex.id],
+                    loadedSet.defaultBpm,
+                    isCurrent,
+                  )}
                   progress={isCurrent ? currentProgress : undefined}
                   repLabel={isCurrent ? currentRepLabel : undefined}
                   onClick={() => pickExercise(ex.id)}
@@ -201,12 +216,16 @@ export function SelectorBody({ close }: { close: () => void }) {
             exercises={exercises}
             forceOpen={searchActive && exercises.length > 0}
             collapsed={
-              sectionsCollapsedForSet[section.id] ?? section.id !== currentSection?.id
+              sectionsCollapsedForSet[section.id] ??
+              section.id !== currentSection?.id
             }
             onToggle={() =>
               setSectionCollapsed(
                 section.id,
-                !(sectionsCollapsedForSet[section.id] ?? section.id !== currentSection?.id),
+                !(
+                  sectionsCollapsedForSet[section.id] ??
+                  section.id !== currentSection?.id
+                ),
               )
             }
             progressById={progressForActiveSet}
@@ -233,7 +252,9 @@ export function SelectorBody({ close }: { close: () => void }) {
             variant="secondary"
             size="sm"
             onClick={() => {
-              void markCompleted(activeSetId, currentExercise.id, bpm).then(() => goToNext());
+              void markCompleted(activeSetId, currentExercise.id, bpm).then(
+                () => goToNext(),
+              );
               close();
             }}
           >

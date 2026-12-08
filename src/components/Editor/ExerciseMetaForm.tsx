@@ -1,4 +1,8 @@
-import { EDITOR_BARS_MAX, EDITOR_BARS_MIN, useEditorStore } from '../../state/editor';
+import {
+  EDITOR_BARS_MAX,
+  EDITOR_BARS_MIN,
+  useEditorStore,
+} from '../../state/editor';
 import {
   SUBDIVISION_LABELS,
   SUBDIVISION_ORDER,
@@ -62,7 +66,9 @@ export function ExerciseMetaForm({ exercise }: { exercise: Exercise }) {
 
       <div className="flex flex-wrap items-end gap-5">
         <label className="flex flex-col gap-1.5">
-          <span className="text-xs font-medium text-fg-secondary">Time signature</span>
+          <span className="text-xs font-medium text-fg-secondary">
+            Time signature
+          </span>
           <select
             className={SELECT_CLASS}
             value={tsIndex >= 0 ? tsIndex : ''}
@@ -72,7 +78,9 @@ export function ExerciseMetaForm({ exercise }: { exercise: Exercise }) {
             }}
           >
             {tsIndex < 0 && (
-              <option value="">{formatTimeSignature(exercise.timeSignature)}</option>
+              <option value="">
+                {formatTimeSignature(exercise.timeSignature)}
+              </option>
             )}
             {TIME_SIGNATURE_PRESETS.map((p, i) => (
               <option key={i} value={i}>
@@ -83,7 +91,9 @@ export function ExerciseMetaForm({ exercise }: { exercise: Exercise }) {
         </label>
 
         <label className="flex flex-col gap-1.5">
-          <span className="text-xs font-medium text-fg-secondary">Subdivision</span>
+          <span className="text-xs font-medium text-fg-secondary">
+            Subdivision
+          </span>
           <select
             className={SELECT_CLASS}
             value={exercise.subdivision}
@@ -114,7 +124,10 @@ export function ExerciseMetaForm({ exercise }: { exercise: Exercise }) {
           max={400}
           value={exercise.recommendedBpm ?? ''}
           onChange={(e) =>
-            update({ recommendedBpm: e.target.value === '' ? undefined : Number(e.target.value) })
+            update({
+              recommendedBpm:
+                e.target.value === '' ? undefined : Number(e.target.value),
+            })
           }
         />
         <Input
@@ -124,16 +137,25 @@ export function ExerciseMetaForm({ exercise }: { exercise: Exercise }) {
           max={200}
           value={exercise.targetReps ?? ''}
           onChange={(e) =>
-            update({ targetReps: e.target.value === '' ? undefined : Number(e.target.value) })
+            update({
+              targetReps:
+                e.target.value === '' ? undefined : Number(e.target.value),
+            })
           }
         />
       </div>
 
       <label className="flex flex-col gap-1.5">
-        <span className="text-xs font-medium text-fg-secondary">Notes (optional)</span>
+        <span className="text-xs font-medium text-fg-secondary">
+          Notes (optional)
+        </span>
         <textarea
           value={exercise.notes ?? ''}
-          onChange={(e) => update({ notes: e.target.value === '' ? undefined : e.target.value })}
+          onChange={(e) =>
+            update({
+              notes: e.target.value === '' ? undefined : e.target.value,
+            })
+          }
           rows={2}
           className="rounded-[8px] surface-deep p-2.5 text-sm text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           placeholder="Practice notes shown on the exercise card."

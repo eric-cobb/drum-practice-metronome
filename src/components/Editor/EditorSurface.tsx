@@ -42,7 +42,8 @@ export function EditorSurface() {
     return () => window.removeEventListener('beforeunload', handler);
   }, [dirty]);
 
-  const active = draft?.exercises.find((e) => e.id === activeExerciseId) ?? null;
+  const active =
+    draft?.exercises.find((e) => e.id === activeExerciseId) ?? null;
   if (!draft) return null;
 
   const onCancel = async () => {
@@ -88,8 +89,8 @@ export function EditorSurface() {
         <div className="flex flex-col gap-1">
           <h1 className="text-xl font-medium text-fg">Edit set</h1>
           <p className="text-xs text-fg-secondary">
-            Build sections and exercises, then click a stroke cell to cycle rest →
-            R → L and toggle accents, ghosts, and ornaments.
+            Build sections and exercises, then click a stroke cell to cycle rest
+            → R → L and toggle accents, ghosts, and ornaments.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -105,7 +106,11 @@ export function EditorSurface() {
           >
             Cancel
           </Button>
-          <Button icon={<Check size={16} strokeWidth={1.5} />} onClick={onSave} disabled={saving}>
+          <Button
+            icon={<Check size={16} strokeWidth={1.5} />}
+            onClick={onSave}
+            disabled={saving}
+          >
             {saving ? 'Saving…' : 'Save set'}
           </Button>
         </div>
@@ -143,7 +148,9 @@ export function EditorSurface() {
                 </div>
               </>
             ) : (
-              <p className="text-sm text-fg-tertiary">Select an exercise to edit.</p>
+              <p className="text-sm text-fg-tertiary">
+                Select an exercise to edit.
+              </p>
             )}
           </div>
         </div>

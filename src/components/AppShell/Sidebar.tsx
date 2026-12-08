@@ -74,7 +74,9 @@ export function Sidebar() {
         )}
       >
         <MessageSquare size={20} strokeWidth={1.5} aria-hidden />
-        <span className="text-[9px] font-medium tracking-[0.02em]">Feedback</span>
+        <span className="text-[9px] font-medium tracking-[0.02em]">
+          Feedback
+        </span>
       </a>
     </nav>
   );

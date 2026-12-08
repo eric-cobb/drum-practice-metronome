@@ -101,7 +101,9 @@ export function ExerciseRow({
       <span
         className={cn(
           'w-6 shrink-0 text-right text-xs tabular-nums',
-          isCurrent ? 'text-[color:var(--color-accent-text)]' : 'text-fg-tertiary',
+          isCurrent
+            ? 'text-[color:var(--color-accent-text)]'
+            : 'text-fg-tertiary',
         )}
       >
         {number}

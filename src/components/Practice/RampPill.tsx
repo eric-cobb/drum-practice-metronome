@@ -65,10 +65,12 @@ function RampPanel({ close }: { close: () => void }) {
       />
 
       <div className="flex flex-col gap-2">
-        <span className="text-xs font-medium text-fg-tertiary">
-          Step every
-        </span>
-        <div role="radiogroup" aria-label="Step trigger" className="surface-deep flex rounded-[8px] p-0.5">
+        <span className="text-xs font-medium text-fg-tertiary">Step every</span>
+        <div
+          role="radiogroup"
+          aria-label="Step trigger"
+          className="surface-deep flex rounded-[8px] p-0.5"
+        >
           {(['reps', 'seconds'] as const).map((type) => (
             <button
               key={type}
@@ -96,11 +98,23 @@ function RampPanel({ close }: { close: () => void }) {
           ))}
         </div>
         <Stepper
-          label={ramp.trigger.type === 'reps' ? 'Reps per step' : 'Seconds per step'}
+          label={
+            ramp.trigger.type === 'reps' ? 'Reps per step' : 'Seconds per step'
+          }
           value={ramp.trigger.everyN}
-          min={ramp.trigger.type === 'reps' ? RAMP_EVERY_REPS_MIN : RAMP_EVERY_SECONDS_MIN}
-          max={ramp.trigger.type === 'reps' ? RAMP_EVERY_REPS_MAX : RAMP_EVERY_SECONDS_MAX}
-          onChange={(v) => setRamp({ ...ramp, trigger: { ...ramp.trigger, everyN: v } })}
+          min={
+            ramp.trigger.type === 'reps'
+              ? RAMP_EVERY_REPS_MIN
+              : RAMP_EVERY_SECONDS_MIN
+          }
+          max={
+            ramp.trigger.type === 'reps'
+              ? RAMP_EVERY_REPS_MAX
+              : RAMP_EVERY_SECONDS_MAX
+          }
+          onChange={(v) =>
+            setRamp({ ...ramp, trigger: { ...ramp.trigger, everyN: v } })
+          }
         />
       </div>
 
@@ -111,8 +125,9 @@ function RampPanel({ close }: { close: () => void }) {
       />
 
       <p className="text-[11px] text-fg-muted">
-        Playback starts at the start tempo and climbs to the end tempo. Whichever
-        stops first — the ramp end or the rep target — ends the session.
+        Playback starts at the start tempo and climbs to the end tempo.
+        Whichever stops first — the ramp end or the rep target — ends the
+        session.
       </p>
 
       <div className="border-t border-line pt-2">

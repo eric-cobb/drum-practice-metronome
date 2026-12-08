@@ -45,7 +45,12 @@ export class ErrorBoundary extends Component<Props, State> {
       return (
         <div className="surface-card rounded-[8px] p-4 text-center">
           <p className="text-sm text-danger-text">Something went wrong here.</p>
-          <Button variant="secondary" size="sm" className="mt-3" onClick={this.reset}>
+          <Button
+            variant="secondary"
+            size="sm"
+            className="mt-3"
+            onClick={this.reset}
+          >
             Retry
           </Button>
         </div>

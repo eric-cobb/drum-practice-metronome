@@ -2,13 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import { Activity, Plug } from 'lucide-react';
 import { useMidiStore } from '../../state/midi';
 import { LEARNABLE_VOICES, notesForVoice } from '../../midi/drumMap';
-import { startCalibration, type CalibrationRun } from '../../midi/runCalibration';
+import {
+  startCalibration,
+  type CalibrationRun,
+} from '../../midi/runCalibration';
 import type { CalibrationResult } from '../../midi/calibration';
 import { useMetronomeStore } from '../../state/metronome';
 import { Button, Toggle, Stepper, cn } from '../ui';
 import { Section, Row } from './SettingsRow';
 
-const VOICE_LABEL = Object.fromEntries(LEARNABLE_VOICES.map((v) => [v.voice, v.label]));
+const VOICE_LABEL = Object.fromEntries(
+  LEARNABLE_VOICES.map((v) => [v.voice, v.label]),
+);
 
 /** Settings → Drum kit (MIDI) (SPEC §14): connect, choose the input, map pads,
  *  and calibrate latency. */
@@ -20,8 +25,9 @@ export function MidiSection() {
     <Section title="Drum kit (MIDI)">
       {status === 'unsupported' ? (
         <p className="px-1 text-xs text-fg-secondary">
-          Connecting an electronic kit needs Web MIDI, which Chrome, Edge and Firefox support on a
-          computer. Safari and iPhone/iPad browsers don&apos;t.
+          Connecting an electronic kit needs Web MIDI, which Chrome, Edge and
+          Firefox support on a computer. Safari and iPhone/iPad browsers
+          don&apos;t.
         </p>
       ) : status === 'ready' ? (
         <Connected />
@@ -61,7 +67,9 @@ function Connected() {
     <>
       <Row label="Input">
         {inputs.length === 0 ? (
-          <span className="text-xs text-fg-tertiary">No device found — is the kit on?</span>
+          <span className="text-xs text-fg-tertiary">
+            No device found — is the kit on?
+          </span>
         ) : (
           <select
             value={inputId}
@@ -79,13 +87,20 @@ function Connected() {
         )}
       </Row>
       <Row>
-        <Toggle label="Score my playing" checked={tracking} onChange={setTracking} />
+        <Toggle
+          label="Score my playing"
+          checked={tracking}
+          onChange={setTracking}
+        />
       </Row>
       <Row label="Last hit">
-        <span className="flex items-center gap-1.5 text-xs tabular-nums text-fg-secondary" aria-live="polite">
+        <span
+          className="flex items-center gap-1.5 text-xs tabular-nums text-fg-secondary"
+          aria-live="polite"
+        >
           <Activity size={13} strokeWidth={1.5} aria-hidden />
           {lastHit
-            ? `${lastHit.voice ? VOICE_LABEL[lastHit.voice] ?? lastHit.voice : 'Unmapped'} · note ${lastHit.note} · vel ${lastHit.velocity}`
+            ? `${lastHit.voice ? (VOICE_LABEL[lastHit.voice] ?? lastHit.voice) : 'Unmapped'} · note ${lastHit.note} · vel ${lastHit.velocity}`
             : 'Hit any pad'}
         </span>
       </Row>
@@ -110,17 +125,23 @@ function PadMapping() {
       <details className="group py-1">
         <summary className="flex cursor-pointer list-none items-center justify-between text-sm text-fg">
           Pad mapping
-          <span className="text-xs text-fg-tertiary group-open:hidden">General MIDI + your changes</span>
+          <span className="text-xs text-fg-tertiary group-open:hidden">
+            General MIDI + your changes
+          </span>
         </summary>
         <p className="mt-2 text-[11px] text-fg-muted">
-          Press Learn, then hit that pad. Each pad can have several notes (head, rim, edge).
+          Press Learn, then hit that pad. Each pad can have several notes (head,
+          rim, edge).
         </p>
         <ul className="mt-2 flex flex-col gap-1.5">
           {LEARNABLE_VOICES.map(({ voice, label }) => {
             const notes = notesForVoice(voice, overrides);
             const waiting = learning === voice;
             return (
-              <li key={voice} className="flex items-center justify-between gap-3">
+              <li
+                key={voice}
+                className="flex items-center justify-between gap-3"
+              >
                 <span className="text-xs text-fg">{label}</span>
                 <span className="flex items-center gap-2">
                   <span className="text-[11px] tabular-nums text-fg-tertiary">
@@ -129,7 +150,9 @@ function PadMapping() {
                   <Button
                     variant={waiting ? 'primary' : 'ghost'}
                     size="sm"
-                    onClick={() => (waiting ? cancelLearning() : startLearning(voice))}
+                    onClick={() =>
+                      waiting ? cancelLearning() : startLearning(voice)
+                    }
                   >
                     {waiting ? 'Hit the pad…' : 'Learn'}
                   </Button>
@@ -154,7 +177,9 @@ function Latency() {
   const setLatency = useMidiStore((s) => s.setLatency);
   const isPlaying = useMetronomeStore((s) => s.isPlaying);
 
-  const [progress, setProgress] = useState<{ i: number; total: number } | null>(null);
+  const [progress, setProgress] = useState<{ i: number; total: number } | null>(
+    null,
+  );
   const [result, setResult] = useState<CalibrationResult | null>(null);
   const run = useRef<CalibrationRun | null>(null);
   useEffect(() => () => run.current?.cancel(), []);
@@ -189,11 +214,20 @@ function Latency() {
               : 'Not calibrated yet — scores may read late.'}
           </span>
           {progress ? (
-            <Button variant="ghost" size="sm" onClick={() => run.current?.cancel()}>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => run.current?.cancel()}
+            >
               Cancel
             </Button>
           ) : (
-            <Button variant="secondary" size="sm" onClick={begin} disabled={isPlaying}>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={begin}
+              disabled={isPlaying}
+            >
               Calibrate
             </Button>
           )}
@@ -219,7 +253,12 @@ function Latency() {
         {result && (
           <p
             role="status"
-            className={cn('text-xs', result.ok ? 'text-[color:var(--color-accent-text)]' : 'text-danger-text')}
+            className={cn(
+              'text-xs',
+              result.ok
+                ? 'text-[color:var(--color-accent-text)]'
+                : 'text-danger-text',
+            )}
           >
             {result.ok
               ? `Saved: ${result.latencyMs} ms (±${result.sdMs} ms over ${result.hits} hits).`

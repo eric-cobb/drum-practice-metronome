@@ -314,9 +314,7 @@ function VoiceLane({
                 CELL,
                 'rounded-[8px] text-base transition',
                 'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
-                on
-                  ? 'bg-accent/20 text-accent'
-                  : 'text-fg-muted hover:bg-fg/5',
+                on ? 'bg-accent/20 text-accent' : 'text-fg-muted hover:bg-fg/5',
               )}
             >
               {on ? '●' : '·'}

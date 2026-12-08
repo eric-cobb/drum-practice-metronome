@@ -39,7 +39,9 @@ export function ExerciseList() {
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
   );
 
   if (!draft) return null;
@@ -49,7 +51,11 @@ export function ExerciseList() {
     const { active, over } = e;
     if (!over || active.id === over.id) return;
     reorderExercises(
-      arrayMove(ids, ids.indexOf(String(active.id)), ids.indexOf(String(over.id))),
+      arrayMove(
+        ids,
+        ids.indexOf(String(active.id)),
+        ids.indexOf(String(over.id)),
+      ),
     );
   };
 
@@ -60,7 +66,9 @@ export function ExerciseList() {
         <button
           type="button"
           onClick={() =>
-            addExercise(draft.exercises.find((e) => e.id === activeId)?.sectionId)
+            addExercise(
+              draft.exercises.find((e) => e.id === activeId)?.sectionId,
+            )
           }
           className="inline-flex items-center gap-1 text-xs text-accent-text hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
@@ -68,7 +76,11 @@ export function ExerciseList() {
         </button>
       </div>
 
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={onDragEnd}
+      >
         <SortableContext items={ids} strategy={verticalListSortingStrategy}>
           <ul className="mt-3 flex flex-col gap-1">
             {draft.exercises.map((ex) => (
@@ -76,7 +88,10 @@ export function ExerciseList() {
                 key={ex.id}
                 exercise={ex}
                 active={ex.id === activeId}
-                sectionTitle={draft.sections.find((s) => s.id === ex.sectionId)?.title ?? '—'}
+                sectionTitle={
+                  draft.sections.find((s) => s.id === ex.sectionId)?.title ??
+                  '—'
+                }
                 canDelete={draft.exercises.length > 1}
               />
             ))}
@@ -100,8 +115,14 @@ function SortableExerciseRow({
 }) {
   const setActive = useEditorStore((s) => s.setActiveExercise);
   const deleteExercise = useEditorStore((s) => s.deleteExercise);
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
-    useSortable({ id: exercise.id });
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: exercise.id });
 
   return (
     <li
@@ -135,16 +156,25 @@ function SortableExerciseRow({
         <span className="w-5 shrink-0 text-xs tabular-nums text-fg-tertiary">
           {exercise.number}
         </span>
-        <span className={cn('flex-1 truncate text-sm', active ? 'text-fg' : 'text-fg-secondary')}>
+        <span
+          className={cn(
+            'flex-1 truncate text-sm',
+            active ? 'text-fg' : 'text-fg-secondary',
+          )}
+        >
           {exercise.name}
         </span>
-        <span className="shrink-0 truncate text-xs text-fg-tertiary">{sectionTitle}</span>
+        <span className="shrink-0 truncate text-xs text-fg-tertiary">
+          {sectionTitle}
+        </span>
       </button>
       {/* Wrapper carries the title so the tooltip still shows when the button is
           disabled (a disabled button receives no hover events). */}
       <span
         className="inline-flex"
-        title={canDelete ? 'Delete exercise' : 'A set needs at least one exercise'}
+        title={
+          canDelete ? 'Delete exercise' : 'A set needs at least one exercise'
+        }
       >
         <button
           type="button"

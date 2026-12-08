@@ -24,7 +24,8 @@ const BASE =
  *  - ghost: transparent, hover tint only
  *  - destructive: muted-red border + text, no fill (DESIGN-v2 §2 semantic) */
 const VARIANT_CLASS: Record<ButtonVariant, string> = {
-  primary: 'bg-accent-gradient-strong text-white border border-white/15 hover:brightness-110 shadow-[0_2px_4px_rgba(0,0,0,0.3)]',
+  primary:
+    'bg-accent-gradient-strong text-white border border-white/15 hover:brightness-110 shadow-[0_2px_4px_rgba(0,0,0,0.3)]',
   secondary: 'surface-deep text-fg hover:brightness-110',
   ghost: 'text-fg-secondary hover:bg-fg/5 hover:text-fg',
   destructive: 'border border-danger text-danger-text hover:bg-danger/10',

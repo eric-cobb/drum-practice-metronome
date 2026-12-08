@@ -14,3 +14,4 @@ export { Popover } from './Popover';
 export { Stepper } from './Stepper';
 export { Modal } from './Modal';
 export { cn } from './cn';
+export { ProgressRing } from './ProgressRing';

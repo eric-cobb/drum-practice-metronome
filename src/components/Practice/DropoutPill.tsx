@@ -50,7 +50,11 @@ function DropoutPanel() {
         <span className="text-xs font-medium text-fg-tertiary">
           Click dropout
         </span>
-        <div role="radiogroup" aria-label="Dropout mode" className="surface-deep flex rounded-[8px] p-0.5">
+        <div
+          role="radiogroup"
+          aria-label="Dropout mode"
+          className="surface-deep flex rounded-[8px] p-0.5"
+        >
           {MODES.map(({ value, label }) => (
             <button
               key={value}
@@ -60,7 +64,9 @@ function DropoutPanel() {
               onClick={() => selectMode(value)}
               className={cn(
                 'h-7 flex-1 rounded-[8px] text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
-                mode === value ? 'bg-surface-raised text-fg shadow-[0_1px_2px_rgba(0,0,0,0.12)]' : 'text-fg-tertiary hover:text-fg-secondary',
+                mode === value
+                  ? 'bg-surface-raised text-fg shadow-[0_1px_2px_rgba(0,0,0,0.12)]'
+                  : 'text-fg-tertiary hover:text-fg-secondary',
               )}
             >
               {label}
@@ -93,14 +99,21 @@ function DropoutPanel() {
           <label className="flex flex-col gap-1.5">
             <span className="flex items-center justify-between text-sm text-fg">
               Mute probability
-              <span className="tabular-nums text-fg-tertiary">{dropout.muteProbability}%</span>
+              <span className="tabular-nums text-fg-tertiary">
+                {dropout.muteProbability}%
+              </span>
             </span>
             <input
               type="range"
               min={MUTE_PROBABILITY_MIN}
               max={MUTE_PROBABILITY_MAX}
               value={dropout.muteProbability}
-              onChange={(e) => setDropout({ ...dropout, muteProbability: Number(e.target.value) })}
+              onChange={(e) =>
+                setDropout({
+                  ...dropout,
+                  muteProbability: Number(e.target.value),
+                })
+              }
               className="w-full accent-[var(--color-accent)]"
               aria-label="Mute probability"
             />
@@ -123,7 +136,8 @@ function DropoutPanel() {
       )}
 
       <p className="text-[11px] text-fg-muted">
-        Muted bars stay silent but the beat indicator keeps pulsing and reps keep counting.
+        Muted bars stay silent but the beat indicator keeps pulsing and reps
+        keep counting.
       </p>
     </div>
   );

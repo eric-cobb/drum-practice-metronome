@@ -135,7 +135,12 @@ export function BpmControl({
   return (
     <div data-tour="bpm" className="flex flex-col items-center gap-1">
       <div className={cn('flex items-center', compact ? 'gap-0.5' : 'gap-2')}>
-        <button type="button" aria-label="Decrease tempo" className={stepper} {...hold(-1)}>
+        <button
+          type="button"
+          aria-label="Decrease tempo"
+          className={stepper}
+          {...hold(-1)}
+        >
           <Minus size={compact ? 18 : 16} strokeWidth={2} aria-hidden />
         </button>
         <Popover
@@ -169,7 +174,12 @@ export function BpmControl({
         >
           {() => <BpmPopoverBody />}
         </Popover>
-        <button type="button" aria-label="Increase tempo" className={stepper} {...hold(1)}>
+        <button
+          type="button"
+          aria-label="Increase tempo"
+          className={stepper}
+          {...hold(1)}
+        >
           <Plus size={compact ? 18 : 16} strokeWidth={2} aria-hidden />
         </button>
       </div>

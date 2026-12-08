@@ -58,7 +58,12 @@ export function trackedItems(sessions: Session[]): PracticeItem[] {
       item.sessions += 1;
       item.lastAt = Math.max(item.lastAt, s.startTime);
     } else {
-      m.set(key, { key, name: sessionLabel(s), sessions: 1, lastAt: s.startTime });
+      m.set(key, {
+        key,
+        name: sessionLabel(s),
+        sessions: 1,
+        lastAt: s.startTime,
+      });
     }
   }
   return [...m.values()].sort((a, b) => b.lastAt - a.lastAt);
@@ -93,7 +98,8 @@ interface Agg {
 function aggregate(ss: Tracked[]): Agg | null {
   const w = ss.reduce((n, s) => n + s.performance.hits, 0);
   if (!ss.length || w === 0) return null;
-  const avg = (f: (s: Tracked) => number) => ss.reduce((n, s) => n + f(s) * s.performance.hits, 0) / w;
+  const avg = (f: (s: Tracked) => number) =>
+    ss.reduce((n, s) => n + f(s) * s.performance.hits, 0) / w;
   return {
     sd: avg((s) => s.performance.sdOffsetMs),
     pocket: avg((s) => s.performance.pocketPct),
@@ -115,7 +121,12 @@ export interface Trend {
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
-export function compareItem(key: string, name: string, recent: Tracked[], baseline: Tracked[]): Trend | null {
+export function compareItem(
+  key: string,
+  name: string,
+  recent: Tracked[],
+  baseline: Tracked[],
+): Trend | null {
   const a = aggregate(recent);
   const b = aggregate(baseline);
   if (!a || !b || b.sessions < 2) return null;
@@ -123,7 +134,10 @@ export function compareItem(key: string, name: string, recent: Tracked[], baseli
   let score = 0;
   const notes: string[] = [];
   const sdDelta = a.sd - b.sd;
-  if (Math.abs(sdDelta) >= SD_ABS_MS && Math.abs(sdDelta) / Math.max(b.sd, 1) >= SD_REL) {
+  if (
+    Math.abs(sdDelta) >= SD_ABS_MS &&
+    Math.abs(sdDelta) / Math.max(b.sd, 1) >= SD_REL
+  ) {
     const pct = Math.round((Math.abs(sdDelta) / Math.max(b.sd, 1)) * 100);
     notes.push(
       sdDelta < 0
@@ -134,18 +148,25 @@ export function compareItem(key: string, name: string, recent: Tracked[], baseli
   }
   const pocketDelta = a.pocket - b.pocket;
   if (Math.abs(pocketDelta) >= POCKET_PTS) {
-    notes.push(`In the pocket ${Math.round(b.pocket)}% → ${Math.round(a.pocket)}%`);
+    notes.push(
+      `In the pocket ${Math.round(b.pocket)}% → ${Math.round(a.pocket)}%`,
+    );
     score += pocketDelta > 0 ? 1 : -1;
   }
   const meanDelta = Math.abs(a.mean) - Math.abs(b.mean);
   if (Math.abs(meanDelta) >= MEAN_ABS_MS) {
-    const feel = (m: number) => (m >= 0 ? `${r1(m)} ms late` : `${r1(-m)} ms early`);
-    notes.push(`${meanDelta < 0 ? 'Less' : 'More'} push/drag (${feel(b.mean)} → ${feel(a.mean)})`);
+    const feel = (m: number) =>
+      m >= 0 ? `${r1(m)} ms late` : `${r1(-m)} ms early`;
+    notes.push(
+      `${meanDelta < 0 ? 'Less' : 'More'} push/drag (${feel(b.mean)} → ${feel(a.mean)})`,
+    );
     score += meanDelta < 0 ? 1 : -1;
   }
   const bpmDelta = Math.round(a.bpm - b.bpm);
   if (Math.abs(bpmDelta) >= 5) {
-    notes.push(`${bpmDelta > 0 ? 'Faster' : 'Slower'} tempo (${Math.round(b.bpm)} → ${Math.round(a.bpm)} BPM)`);
+    notes.push(
+      `${bpmDelta > 0 ? 'Faster' : 'Slower'} tempo (${Math.round(b.bpm)} → ${Math.round(a.bpm)} BPM)`,
+    );
   }
 
   return {
@@ -170,11 +191,18 @@ export interface WeeklyReport {
 export function weeklyReport(sessions: Session[], now: number): WeeklyReport {
   const recentFrom = now - RECENT_DAYS * DAY;
   const baselineFrom = recentFrom - BASELINE_DAYS * DAY;
-  const byKey = new Map<string, { name: string; recent: Tracked[]; baseline: Tracked[] }>();
+  const byKey = new Map<
+    string,
+    { name: string; recent: Tracked[]; baseline: Tracked[] }
+  >();
   for (const s of sessions) {
     if (!isTracked(s) || s.startTime < baselineFrom) continue;
     const key = practiceKey(s);
-    const g = byKey.get(key) ?? { name: sessionLabel(s), recent: [], baseline: [] };
+    const g = byKey.get(key) ?? {
+      name: sessionLabel(s),
+      recent: [],
+      baseline: [],
+    };
     (s.startTime >= recentFrom ? g.recent : g.baseline).push(s);
     byKey.set(key, g);
   }
@@ -188,11 +216,18 @@ export function weeklyReport(sessions: Session[], now: number): WeeklyReport {
     const key = practiceKey(s);
     const item = last.get(key);
     if (!item || s.startTime > item.lastAt) {
-      last.set(key, { key, name: sessionLabel(s), sessions: (item?.sessions ?? 0) + 1, lastAt: s.startTime });
+      last.set(key, {
+        key,
+        name: sessionLabel(s),
+        sessions: (item?.sessions ?? 0) + 1,
+        lastAt: s.startTime,
+      });
     } else item.sessions += 1;
   }
   const untouched = [...last.values()]
-    .filter((i) => i.key.startsWith('ex:') && i.lastAt < now - UNTOUCHED_DAYS * DAY)
+    .filter(
+      (i) => i.key.startsWith('ex:') && i.lastAt < now - UNTOUCHED_DAYS * DAY,
+    )
     .sort((a, b) => b.lastAt - a.lastAt)
     .slice(0, 6);
 
@@ -214,10 +249,18 @@ export function weeklyReport(sessions: Session[], now: number): WeeklyReport {
 
 /** The single biggest timing habit across an item's recent sessions, e.g.
  *  "You drag the “&” by 14 ms". Null when nothing stands out. */
-export function problemSpot(sessions: Session[], key: string, now: number): string | null {
+export function problemSpot(
+  sessions: Session[],
+  key: string,
+  now: number,
+): string | null {
   const recent = sessions
     .filter(isTracked)
-    .filter((s) => practiceKey(s) === key && s.startTime >= now - (RECENT_DAYS + BASELINE_DAYS) * DAY);
+    .filter(
+      (s) =>
+        practiceKey(s) === key &&
+        s.startTime >= now - (RECENT_DAYS + BASELINE_DAYS) * DAY,
+    );
   const pos = new Map<string, { n: number; sum: number }>();
   for (const s of recent) {
     for (const p of s.performance.byPosition) {
@@ -231,10 +274,50 @@ export function problemSpot(sessions: Session[], key: string, now: number): stri
   for (const [label, e] of pos) {
     if (e.n < 20) continue;
     const mean = e.sum / e.n;
-    if (!worst || Math.abs(mean) > Math.abs(worst.mean)) worst = { label, mean };
+    if (!worst || Math.abs(mean) > Math.abs(worst.mean))
+      worst = { label, mean };
   }
   if (!worst || Math.abs(worst.mean) < 8) return null;
   const ms = Math.round(Math.abs(worst.mean));
   const where = worst.label === '1' ? 'the beat' : `the “${worst.label}”`;
   return `You ${worst.mean > 0 ? 'drag' : 'rush'} ${where} by ${ms} ms on average.`;
+}
+
+/** At-a-glance numbers for one practice item (Library cards). */
+export interface ItemGlance {
+  /** Tempo of the most recent session. */
+  lastBpm: number;
+  lastAt: number;
+  /** Pocket % of the most recent *tracked* session, or null if never tracked. */
+  pocketPct: number | null;
+}
+
+/** Latest tempo and latest tracked pocket % per practice item, keyed by
+ *  `practiceKey`. One pass; order of `sessions` doesn't matter. */
+export function itemGlances(sessions: Session[]): Map<string, ItemGlance> {
+  const out = new Map<string, ItemGlance & { pocketAt: number }>();
+  for (const s of sessions) {
+    const key = practiceKey(s);
+    const g = out.get(key) ?? {
+      lastBpm: s.endBpm,
+      lastAt: -1,
+      pocketPct: null,
+      pocketAt: -1,
+    };
+    if (s.startTime > g.lastAt) {
+      g.lastAt = s.startTime;
+      g.lastBpm = s.endBpm;
+    }
+    if (isTracked(s) && s.startTime > g.pocketAt) {
+      g.pocketAt = s.startTime;
+      g.pocketPct = s.performance.pocketPct;
+    }
+    out.set(key, g);
+  }
+  return new Map(
+    [...out].map(([k, g]) => [
+      k,
+      { lastBpm: g.lastBpm, lastAt: g.lastAt, pocketPct: g.pocketPct },
+    ]),
+  );
 }

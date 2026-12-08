@@ -13,9 +13,7 @@ export function AccentEditor() {
 
   return (
     <Card surface="card" className="flex flex-col gap-3 p-4">
-      <span className="text-xs font-medium text-fg-tertiary">
-        Accents
-      </span>
+      <span className="text-xs font-medium text-fg-tertiary">Accents</span>
       <div className="flex flex-wrap gap-2">
         {Array.from({ length: pulsesPerBar }, (_, i) => {
           const accented = accentPattern[i] ?? i === 0;

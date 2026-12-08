@@ -17,7 +17,12 @@ interface ModalProps {
 // The default width is the `className` fallback (not baked into the base) so a
 // caller passing e.g. `max-w-4xl` fully replaces it — otherwise two max-w-*
 // utilities collide and the source order, not the caller, decides the winner.
-export function Modal({ onClose, label, children, className = 'max-w-md' }: ModalProps) {
+export function Modal({
+  onClose,
+  label,
+  children,
+  className = 'max-w-md',
+}: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   useFocusTrap(panelRef, onClose);
 
@@ -32,7 +37,10 @@ export function Modal({ onClose, label, children, className = 'max-w-md' }: Moda
         aria-modal="true"
         aria-label={label}
         onMouseDown={(e) => e.stopPropagation()}
-        className={cn('dialog-in surface-popover w-full rounded-[16px] p-5', className)}
+        className={cn(
+          'dialog-in surface-popover w-full rounded-[16px] p-5',
+          className,
+        )}
       >
         {children}
       </div>

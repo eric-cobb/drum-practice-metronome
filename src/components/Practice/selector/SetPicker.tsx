@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import type { ExerciseSetSummary } from '../../../types';
-import { cn } from '../../ui';
+import { cn, ProgressRing } from '../../ui';
 
 const userBadge =
   'rounded bg-fg/10 px-1.5 py-0.5 text-[10px] font-medium text-fg-tertiary';
@@ -28,7 +28,9 @@ function SetRow({
     >
       <span className="flex items-center gap-1.5">
         <span>{summary.title}</span>
-        {summary.origin === 'user-imported' && <span className={userBadge}>User</span>}
+        {summary.origin === 'user-imported' && (
+          <span className={userBadge}>User</span>
+        )}
       </span>
       <span className="text-xs tabular-nums text-fg-tertiary">
         {done} of {summary.exerciseCount}
@@ -83,11 +85,24 @@ export function SetPicker({
         className="surface-deep flex h-11 w-full items-center justify-between gap-3 rounded-[8px] px-3 text-left hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         <span className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate text-sm font-medium text-fg">{active.title}</span>
-          {active.origin === 'user-imported' && <span className={userBadge}>User</span>}
-          <ChevronDown size={14} strokeWidth={1.5} className="text-fg-tertiary" aria-hidden />
+          <span className="truncate text-sm font-medium text-fg">
+            {active.title}
+          </span>
+          {active.origin === 'user-imported' && (
+            <span className={userBadge}>User</span>
+          )}
+          <ChevronDown
+            size={14}
+            strokeWidth={1.5}
+            className="text-fg-tertiary"
+            aria-hidden
+          />
         </span>
-        <span className="shrink-0 whitespace-nowrap text-xs tabular-nums text-fg-tertiary">
+        <span className="flex shrink-0 items-center gap-2 whitespace-nowrap text-xs tabular-nums text-fg-tertiary">
+          <ProgressRing
+            value={completionBySet[activeSetId] ?? 0}
+            total={active.exerciseCount}
+          />
           {completionBySet[activeSetId] ?? 0} of {active.exerciseCount} complete
         </span>
       </button>

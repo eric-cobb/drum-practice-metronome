@@ -39,7 +39,9 @@ export function SectionsPanel() {
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
   );
 
   if (!draft) return null;
@@ -49,7 +51,11 @@ export function SectionsPanel() {
     const { active, over } = e;
     if (!over || active.id === over.id) return;
     reorderSections(
-      arrayMove(ids, ids.indexOf(String(active.id)), ids.indexOf(String(over.id))),
+      arrayMove(
+        ids,
+        ids.indexOf(String(active.id)),
+        ids.indexOf(String(over.id)),
+      ),
     );
   };
 
@@ -66,7 +72,11 @@ export function SectionsPanel() {
         </button>
       </div>
 
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={onDragEnd}
+      >
         <SortableContext items={ids} strategy={verticalListSortingStrategy}>
           <ul className="mt-3 flex flex-col gap-2">
             {draft.sections.map((section, i) => (
@@ -74,7 +84,10 @@ export function SectionsPanel() {
                 key={section.id}
                 section={section}
                 index={i}
-                used={draft.exercises.filter((e) => e.sectionId === section.id).length}
+                used={
+                  draft.exercises.filter((e) => e.sectionId === section.id)
+                    .length
+                }
                 isOnly={draft.sections.length <= 1}
               />
             ))}
@@ -98,8 +111,14 @@ function SortableSectionRow({
 }) {
   const renameSection = useEditorStore((s) => s.renameSection);
   const deleteSection = useEditorStore((s) => s.deleteSection);
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
-    useSortable({ id: section.id });
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: section.id });
 
   const canDelete = !isOnly && used === 0;
 
@@ -131,7 +150,9 @@ function SortableSectionRow({
         aria-label={`Section ${index + 1} name`}
         className="h-9 flex-1 rounded-[8px] surface-deep px-2.5 text-sm text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       />
-      <span className="w-12 text-right text-xs tabular-nums text-fg-tertiary">{used} ex.</span>
+      <span className="w-12 text-right text-xs tabular-nums text-fg-tertiary">
+        {used} ex.
+      </span>
       {/* Wrapper carries the title so the tooltip still shows when the button is
           disabled (a disabled button receives no hover events). */}
       <span

@@ -36,7 +36,11 @@ function RepPopoverBody({ showBarsPerRep }: { showBarsPerRep: boolean }) {
         max={TARGET_REPS_MAX}
         onChange={setTargetReps}
       />
-      <Toggle label="Auto-stop at target" checked={autoStop} onChange={setAutoStop} />
+      <Toggle
+        label="Auto-stop at target"
+        checked={autoStop}
+        onChange={setAutoStop}
+      />
     </div>
   );
 }
@@ -58,20 +62,36 @@ export function RepControl({
   const currentRep = useMetronomeStore((s) => s.currentRep);
   const targetReps = useMetronomeStore((s) => s.targetReps);
   const compact = variant === 'compact';
-  const size = compact ? 'text-[27px]' : variant === 'free' ? 'text-[56px]' : 'text-[48px]';
+  const size = compact
+    ? 'text-[27px]'
+    : variant === 'free'
+      ? 'text-[56px]'
+      : 'text-[48px]';
 
   const value = (
     <>
-      <span>{currentRep}</span>
+      {/* Keyed so each new rep slides up into place. */}
+      <span key={currentRep} className="num-tick">
+        {currentRep}
+      </span>
       <span className="text-fg-muted"> / {targetReps}</span>
     </>
   );
 
   return (
-    <div data-tour="reps" className={cn('flex flex-col items-center', compact ? 'gap-0.5' : 'gap-1')}>
+    <div
+      data-tour="reps"
+      className={cn(
+        'flex flex-col items-center',
+        compact ? 'gap-0.5' : 'gap-1',
+      )}
+    >
       {isPlaying ? (
         <div
-          className={cn('whitespace-nowrap font-medium leading-none tabular-nums text-fg', size)}
+          className={cn(
+            'whitespace-nowrap font-medium leading-none tabular-nums text-fg',
+            size,
+          )}
           role="status"
           aria-live="polite"
           aria-label={`Rep ${currentRep} of ${targetReps}`}
@@ -103,7 +123,14 @@ export function RepControl({
           {() => <RepPopoverBody showBarsPerRep={variant === 'free'} />}
         </Popover>
       )}
-      <span className={cn('text-fg-tertiary', compact ? 'text-[0.6rem]' : 'text-xs')}>reps</span>
+      <span
+        className={cn(
+          'text-fg-tertiary',
+          compact ? 'text-[0.6rem]' : 'text-xs',
+        )}
+      >
+        reps
+      </span>
     </div>
   );
 }

@@ -109,7 +109,9 @@ export function TourSpotlight() {
     // A tall target (e.g. the full-height sidebar): place the callout beside it
     // rather than above/below, where it would land off-screen.
     const onLeftSide = rect.left < vw / 2;
-    left = onLeftSide ? rect.left + rect.width + 12 : rect.left - CALLOUT_W - 12;
+    left = onLeftSide
+      ? rect.left + rect.width + 12
+      : rect.left - CALLOUT_W - 12;
     top = vh / 2 - estH / 2;
   } else if (rect.top + rect.height + estH + 16 < vh) {
     top = rect.top + rect.height + PAD + 8; // below
@@ -155,7 +157,9 @@ export function TourSpotlight() {
         style={{ width: CALLOUT_W, ...calloutStyle }}
       >
         <h3 className="text-sm font-medium text-fg">{step.title}</h3>
-        <p className="mt-1.5 text-[13px] leading-relaxed text-fg-secondary">{step.body}</p>
+        <p className="mt-1.5 text-[13px] leading-relaxed text-fg-secondary">
+          {step.body}
+        </p>
         <div className="mt-4 flex items-center justify-between">
           <button
             type="button"

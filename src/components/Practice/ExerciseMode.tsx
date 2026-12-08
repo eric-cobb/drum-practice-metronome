@@ -39,20 +39,20 @@ export function ExerciseMode({ phone = false }: { phone?: boolean }) {
       <ExerciseNotesCard />
 
       {!phone && (
-      <div className="mt-2 grid grid-cols-3 items-center gap-6 border-t border-line pt-7">
-        <div className="flex justify-start">
-          {/* Left cell, near the sidebar — open the dropdown rightward. */}
-          <BpmControl variant="exercise" placement="top" align="start" />
+        <div className="mt-2 grid grid-cols-3 items-center gap-6 border-t border-line pt-7">
+          <div className="flex justify-start">
+            {/* Left cell, near the sidebar — open the dropdown rightward. */}
+            <BpmControl variant="exercise" placement="top" align="start" />
+          </div>
+          <div className="flex justify-center">
+            <PlayControl size="exercise" />
+          </div>
+          <div className="flex flex-col items-end gap-2.5">
+            {/* Right cell, near the screen edge — open the dropdown leftward. */}
+            <RepControl variant="exercise" placement="top" align="end" />
+            <RepProgressBar />
+          </div>
         </div>
-        <div className="flex justify-center">
-          <PlayControl size="exercise" />
-        </div>
-        <div className="flex flex-col items-end gap-2.5">
-          {/* Right cell, near the screen edge — open the dropdown leftward. */}
-          <RepControl variant="exercise" placement="top" align="end" />
-          <RepProgressBar />
-        </div>
-      </div>
       )}
 
       <TimingHud />

@@ -69,8 +69,15 @@ export function PlayButton({
         type="button"
         onClick={onClick}
         aria-label={ariaLabel ?? (playing ? 'Stop' : 'Start')}
-        className={cn('play-button-v2 grid place-items-center', !playing && 'is-stopped')}
-        style={{ width: d, height: d, ['--play-ring' as string]: `${RING[size]}px` }}
+        className={cn(
+          'play-button-v2 grid place-items-center',
+          !playing && 'is-stopped',
+        )}
+        style={{
+          width: d,
+          height: d,
+          ['--play-ring' as string]: `${RING[size]}px`,
+        }}
       >
         <span className="play-bloom-inner" aria-hidden />
         <Icon
@@ -79,7 +86,10 @@ export function PlayButton({
           className="relative text-white"
           // The play triangle reads centered when nudged slightly right to
           // offset its optical weight; the pause glyph is symmetric.
-          style={{ fill: 'white', transform: playing ? undefined : `translateX(${iconSize * 0.06}px)` }}
+          style={{
+            fill: 'white',
+            transform: playing ? undefined : `translateX(${iconSize * 0.06}px)`,
+          }}
           aria-hidden
         />
       </button>

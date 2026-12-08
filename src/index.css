@@ -674,3 +674,116 @@ body,
     animation: none;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Studio motion (polish 3). Small, purposeful, and all of it collapses to
+   instant under prefers-reduced-motion via the global safety net above.
+   -------------------------------------------------------------------------- */
+:root {
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* A changing number slides up into place (rep counter). Keyed per value. */
+@keyframes num-tick {
+  from {
+    transform: translateY(40%);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.num-tick {
+  display: inline-block;
+  animation: num-tick 240ms var(--ease-out-soft);
+}
+
+/* The newest hit on the live timing strip pops in. The dots are positioned
+   with translate(-50%, -50%), so the keyframes keep it. */
+@keyframes dot-in {
+  from {
+    transform: translate(-50%, -50%) scale(0);
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+.dot-in {
+  animation: dot-in 180ms var(--ease-out-soft);
+}
+
+/* Content rising into place on mount; stagger with --i (capped so long lists
+   don't wait). */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise-in {
+  animation: rise-in 360ms var(--ease-out-soft) both;
+  animation-delay: calc(min(var(--i, 0), 10) * 40ms);
+}
+
+/* Completion moment: the card drops in, the check pops, a ring radiates. */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+.toast-in {
+  animation: toast-in 320ms var(--ease-out-soft) both;
+}
+.toast-out {
+  animation: toast-out 220ms ease-in both;
+}
+@keyframes check-pop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.check-pop {
+  animation: check-pop 420ms var(--ease-out-soft) 80ms both;
+}
+@keyframes ring-out {
+  from {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+.ring-out {
+  animation: ring-out 700ms ease-out 140ms both;
+}
+
+/* Progress ring stroke eases as completion changes. */
+.ring-progress {
+  transition: stroke-dashoffset 500ms var(--ease-out-soft);
+}

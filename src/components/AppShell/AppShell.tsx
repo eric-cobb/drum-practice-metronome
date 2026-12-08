@@ -41,8 +41,13 @@ export function AppShell() {
               key={id}
               aria-hidden={!active}
               className={cn(
-                'absolute inset-0 overflow-auto transition-opacity duration-[120ms] motion-reduce:transition-none',
-                active ? 'z-10 opacity-100' : 'z-0 opacity-0 pointer-events-none',
+                'absolute inset-0 overflow-auto transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none',
+                // The incoming view fades in and settles up a few pixels. The
+                // active layer must have NO transform (translate-none), or it
+                // would become the containing block for fixed dialogs inside it.
+                active
+                  ? 'z-10 translate-none opacity-100'
+                  : 'pointer-events-none z-0 translate-y-1.5 opacity-0',
               )}
             >
               {element}

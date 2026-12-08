@@ -17,15 +17,17 @@ const FIELD =
  *  gradient focus ring from DESIGN-v2 §2 is approximated here with a solid
  *  accent ring; the true gradient ring is a Stage 8 polish item. */
 export function Input({ label, id, className, ...rest }: InputProps) {
-  const fieldId = id ?? (label ? `input-${label.replace(/\s+/g, '-').toLowerCase()}` : undefined);
-  const field = <input id={fieldId} className={cn(FIELD, className)} {...rest} />;
+  const fieldId =
+    id ??
+    (label ? `input-${label.replace(/\s+/g, '-').toLowerCase()}` : undefined);
+  const field = (
+    <input id={fieldId} className={cn(FIELD, className)} {...rest} />
+  );
 
   if (!label) return field;
   return (
     <label htmlFor={fieldId} className="flex flex-col gap-1.5">
-      <span className="text-xs font-medium text-fg-tertiary">
-        {label}
-      </span>
+      <span className="text-xs font-medium text-fg-tertiary">{label}</span>
       {field}
     </label>
   );
