@@ -4,22 +4,19 @@ interface ToggleProps {
   label: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
-  /** Hide the visible label when the row already names the control. The On/Off
-   *  word and aria-label remain for accessibility. */
+  /** Hide the visible label when the row already names the control. The
+   *  aria-label remains for accessibility. */
   hideLabel?: boolean;
 }
 
-/** On/off switch. The track shows the accent gradient when on. An explicit
- *  On/Off word accompanies the switch so color isn't the sole state indicator
- *  (SPEC §10 accessibility). */
+/** On/off switch. The track fills with the accent when on. Color isn't the
+ *  sole state indicator (SPEC §10): the thumb's position (left = off, right =
+ *  on) carries it too, and role="switch" + aria-checked expose it. */
 export function Toggle({ label, checked, onChange, hideLabel }: ToggleProps) {
   return (
     <div className="flex items-center justify-between gap-3">
       {!hideLabel && <span className="text-sm text-fg">{label}</span>}
-      <span className="flex items-center gap-2">
-        <span className="text-xs text-fg-muted" aria-hidden>
-          {checked ? 'On' : 'Off'}
-        </span>
+      <span className="flex items-center">
         <button
           type="button"
           role="switch"

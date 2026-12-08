@@ -112,7 +112,7 @@ export function TrendChart({ title, hint, points, domain, format }: TrendChartPr
         </svg>
         {hp && hover !== null && (
           <div
-            className="surface-popover pointer-events-none absolute z-10 rounded-lg px-2.5 py-1.5 text-[11px] tabular-nums"
+            className="surface-popover pointer-events-none absolute z-10 rounded-[8px] px-2.5 py-1.5 text-[11px] tabular-nums"
             style={{
               left: Math.min(Math.max(x(hover), 60), w - 60),
               top: Math.max(0, y(hp.value) - 46),

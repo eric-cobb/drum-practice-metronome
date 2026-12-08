@@ -43,7 +43,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
     if (this.props.compact) {
       return (
-        <div className="surface-card rounded-[12px] p-4 text-center">
+        <div className="surface-card rounded-[8px] p-4 text-center">
           <p className="text-sm text-danger-text">Something went wrong here.</p>
           <Button variant="secondary" size="sm" className="mt-3" onClick={this.reset}>
             Retry
@@ -54,7 +54,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
     return (
       <div className="flex h-full items-center justify-center p-8 text-fg">
-        <div className="surface-card flex max-w-md flex-col gap-4 rounded-[14px] p-6 text-center">
+        <div className="surface-card flex max-w-md flex-col gap-4 rounded-[16px] p-6 text-center">
           <h1 className="text-lg font-medium">Something went wrong</h1>
           <p className="text-sm text-fg-secondary">
             The app hit an unexpected error. Reloading usually fixes it. If it

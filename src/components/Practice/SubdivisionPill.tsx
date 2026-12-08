@@ -26,7 +26,7 @@ export function SubdivisionPill() {
     >
       {() => (
         <fieldset className="flex w-64 flex-col gap-2">
-          <legend className="mb-1 text-[10px] font-medium uppercase tracking-[0.1em] text-fg-tertiary">
+          <legend className="mb-1 text-xs font-medium text-fg-tertiary">
             Subdivision
           </legend>
           <div className="flex flex-wrap gap-2">

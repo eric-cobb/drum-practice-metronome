@@ -32,7 +32,7 @@ export function Modal({ onClose, label, children, className = 'max-w-md' }: Moda
         aria-modal="true"
         aria-label={label}
         onMouseDown={(e) => e.stopPropagation()}
-        className={cn('dialog-in surface-popover w-full rounded-2xl p-5', className)}
+        className={cn('dialog-in surface-popover w-full rounded-[16px] p-5', className)}
       >
         {children}
       </div>

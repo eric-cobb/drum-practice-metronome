@@ -65,10 +65,10 @@ function RampPanel({ close }: { close: () => void }) {
       />
 
       <div className="flex flex-col gap-2">
-        <span className="text-[10px] font-medium uppercase tracking-[0.1em] text-fg-tertiary">
+        <span className="text-xs font-medium text-fg-tertiary">
           Step every
         </span>
-        <div role="radiogroup" aria-label="Step trigger" className="surface-deep flex rounded-lg p-0.5">
+        <div role="radiogroup" aria-label="Step trigger" className="surface-deep flex rounded-[8px] p-0.5">
           {(['reps', 'seconds'] as const).map((type) => (
             <button
               key={type}
@@ -85,9 +85,9 @@ function RampPanel({ close }: { close: () => void }) {
                 })
               }
               className={
-                'h-7 flex-1 rounded-md text-xs font-medium capitalize transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ' +
+                'h-7 flex-1 rounded-[8px] text-xs font-medium capitalize transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ' +
                 (ramp.trigger.type === type
-                  ? 'surface-card text-fg'
+                  ? 'bg-surface-raised text-fg shadow-[0_1px_2px_rgba(0,0,0,0.12)]'
                   : 'text-fg-tertiary hover:text-fg-secondary')
               }
             >

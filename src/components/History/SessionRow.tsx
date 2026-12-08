@@ -73,7 +73,7 @@ export function SessionRow({ session, newBest, setTitle, now }: SessionRowProps)
     session.mode === 'exercise' ? (setTitle ?? 'Exercise set') : 'Free mode';
 
   return (
-    <li className="surface-card overflow-hidden rounded-[12px]">
+    <li className="surface-card overflow-hidden rounded-[8px]">
       <button
         type="button"
         aria-expanded={open}
@@ -117,7 +117,7 @@ export function SessionRow({ session, newBest, setTitle, now }: SessionRowProps)
               ] as [string, string][]
             ).map(([k, v]) => (
               <div key={k}>
-                <dt className="text-[10px] font-medium uppercase tracking-[0.08em] text-fg-tertiary">
+                <dt className="text-xs font-medium text-fg-tertiary">
                   {k}
                 </dt>
                 <dd className="tabular-nums text-fg-secondary">{v}</dd>
@@ -126,7 +126,7 @@ export function SessionRow({ session, newBest, setTitle, now }: SessionRowProps)
           </dl>
           {session.performance && <PerformanceDetails p={session.performance} />}
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-[10px] font-medium uppercase tracking-[0.08em] text-fg-tertiary">
+            <span className="text-xs font-medium text-fg-tertiary">
               Notes
             </span>
             <textarea
@@ -135,7 +135,7 @@ export function SessionRow({ session, newBest, setTitle, now }: SessionRowProps)
               onBlur={saveNotes}
               rows={2}
               placeholder="Add a retrospective note…"
-              className="surface-deep resize-y rounded-[10px] px-3 py-2 text-sm text-fg placeholder:text-fg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="surface-deep resize-y rounded-[8px] px-3 py-2 text-sm text-fg placeholder:text-fg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             />
           </label>
           <Button variant="destructive" size="sm" className="self-start" onClick={() => void onDelete()}>
@@ -164,8 +164,8 @@ function PerformanceDetails({ p }: { p: PerformanceSummary }) {
   }
   const spots = p.byPosition.filter((b) => b.n >= 8);
   return (
-    <div className="flex flex-col gap-2 rounded-[10px] border border-line px-3 py-2.5">
-      <span className="text-[10px] font-medium uppercase tracking-[0.08em] text-fg-tertiary">
+    <div className="flex flex-col gap-2 rounded-[8px] border border-line px-3 py-2.5">
+      <span className="text-xs font-medium text-fg-tertiary">
         Timing (MIDI) · latency correction {p.latencyMs} ms
       </span>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">

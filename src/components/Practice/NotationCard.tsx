@@ -8,7 +8,7 @@ import { Card } from '../ui';
  *  imported exercise that throws in VexFlow can't take down the whole app. */
 export function NotationCard() {
   return (
-    <Card surface="elevated" data-tour="notation" className="flex min-h-[140px] items-center justify-center px-3 py-4 sm:min-h-[180px] sm:p-6">
+    <Card surface="elevated" data-tour="notation" className="paper flex min-h-[140px] !border-transparent items-center justify-center px-3 py-4 sm:min-h-[180px] sm:p-6">
       <div className="downbeat-flash-layer" data-downbeat-flash aria-hidden />
       <div className="mx-auto w-full max-w-[1600px]">
         <ErrorBoundary compact>

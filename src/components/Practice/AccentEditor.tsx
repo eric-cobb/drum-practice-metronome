@@ -13,7 +13,7 @@ export function AccentEditor() {
 
   return (
     <Card surface="card" className="flex flex-col gap-3 p-4">
-      <span className="text-[10px] font-medium uppercase tracking-[0.1em] text-fg-tertiary">
+      <span className="text-xs font-medium text-fg-tertiary">
         Accents
       </span>
       <div className="flex flex-wrap gap-2">

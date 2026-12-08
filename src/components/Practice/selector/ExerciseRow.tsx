@@ -77,7 +77,7 @@ export function ExerciseRow({
       aria-current={isCurrent ? 'true' : undefined}
       aria-label={`Exercise ${number}: ${name}`}
       className={cn(
-        'relative flex w-full items-center gap-3 overflow-hidden rounded-[9px] px-2.5 py-2 text-left',
+        'relative flex w-full items-center gap-3 overflow-hidden rounded-[8px] px-2.5 py-2 text-left',
         'min-h-[40px] transition duration-[120ms]',
         'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
         isCurrent ? '' : 'hover:bg-fg/5',
@@ -127,7 +127,7 @@ export function ExerciseRow({
       </span>
 
       {isCurrent ? (
-        <span className="shrink-0 text-[9px] font-medium uppercase tracking-[0.1em] text-[color:var(--color-accent-text)]">
+        <span className="shrink-0 text-xs font-medium text-[color:var(--color-accent-text)]">
           Current
         </span>
       ) : (

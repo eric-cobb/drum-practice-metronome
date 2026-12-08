@@ -31,7 +31,7 @@ export function ModeToggle() {
       aria-label="Mode"
       data-tour="mode-toggle"
       className={cn(
-        'surface-deep inline-flex h-7 items-center rounded-full p-0.5 transition-opacity duration-200',
+        'inline-flex h-8 items-center rounded-full bg-fg/[0.06] p-[3px] transition-opacity duration-200',
         isPlaying ? 'opacity-30' : 'opacity-100',
       )}
     >
@@ -44,10 +44,10 @@ export function ModeToggle() {
             aria-pressed={selected}
             onClick={() => select(value)}
             className={cn(
-              'flex h-6 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition',
+              'flex h-[26px] items-center gap-1.5 rounded-full px-3 text-xs font-medium transition',
               'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
               selected
-                ? 'surface-card text-fg'
+                ? 'bg-surface-raised text-fg shadow-[0_1px_2px_rgba(0,0,0,0.12)]'
                 : 'text-fg-tertiary hover:text-fg-secondary',
             )}
           >

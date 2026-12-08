@@ -11,7 +11,7 @@ import {
 import { Input, Stepper, cn } from '../ui';
 
 const SELECT_CLASS = cn(
-  'h-10 rounded-[10px] surface-deep px-3 text-sm text-fg',
+  'h-10 rounded-[8px] surface-deep px-3 text-sm text-fg',
   'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
 );
 
@@ -135,7 +135,7 @@ export function ExerciseMetaForm({ exercise }: { exercise: Exercise }) {
           value={exercise.notes ?? ''}
           onChange={(e) => update({ notes: e.target.value === '' ? undefined : e.target.value })}
           rows={2}
-          className="rounded-[10px] surface-deep p-2.5 text-sm text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="rounded-[8px] surface-deep p-2.5 text-sm text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           placeholder="Practice notes shown on the exercise card."
         />
       </label>

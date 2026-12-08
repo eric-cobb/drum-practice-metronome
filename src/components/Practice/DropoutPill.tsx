@@ -47,10 +47,10 @@ function DropoutPanel() {
   return (
     <div className="flex w-72 flex-col gap-4">
       <div className="flex flex-col gap-2">
-        <span className="text-[10px] font-medium uppercase tracking-[0.1em] text-fg-tertiary">
+        <span className="text-xs font-medium text-fg-tertiary">
           Click dropout
         </span>
-        <div role="radiogroup" aria-label="Dropout mode" className="surface-deep flex rounded-lg p-0.5">
+        <div role="radiogroup" aria-label="Dropout mode" className="surface-deep flex rounded-[8px] p-0.5">
           {MODES.map(({ value, label }) => (
             <button
               key={value}
@@ -59,8 +59,8 @@ function DropoutPanel() {
               aria-checked={mode === value}
               onClick={() => selectMode(value)}
               className={cn(
-                'h-7 flex-1 rounded-md text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
-                mode === value ? 'surface-card text-fg' : 'text-fg-tertiary hover:text-fg-secondary',
+                'h-7 flex-1 rounded-[8px] text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
+                mode === value ? 'bg-surface-raised text-fg shadow-[0_1px_2px_rgba(0,0,0,0.12)]' : 'text-fg-tertiary hover:text-fg-secondary',
               )}
             >
               {label}

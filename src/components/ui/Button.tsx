@@ -13,7 +13,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const BASE =
-  'inline-flex items-center justify-center gap-2 rounded-[10px] font-medium ' +
+  'inline-flex items-center justify-center gap-2 rounded-[8px] font-medium ' +
   'transition duration-[120ms] ' +
   'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ' +
   'focus-visible:ring-offset-transparent disabled:opacity-40 disabled:pointer-events-none';

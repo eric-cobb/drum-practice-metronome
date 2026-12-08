@@ -12,7 +12,7 @@ import { TimingHud } from './TimingHud';
  *  name card. */
 export function FreeMode() {
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col items-center gap-7 px-4 py-6 sm:gap-8 sm:px-6 sm:py-10">
+    <div className="mx-auto flex w-full max-w-[720px] flex-col items-center gap-7 px-4 pb-8 pt-8 sm:gap-8 sm:px-8 sm:pt-10">
       <BpmControl variant="free" placement="bottom" />
       <PlayControl size="free" />
       <div className="flex flex-col items-center gap-2.5">

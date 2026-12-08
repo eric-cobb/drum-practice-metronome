@@ -40,7 +40,7 @@ function TimeSignatureControl() {
 
   return (
     <fieldset className="flex w-72 flex-col gap-3">
-      <legend className="mb-1 text-[10px] font-medium uppercase tracking-[0.1em] text-fg-tertiary">
+      <legend className="mb-1 text-xs font-medium text-fg-tertiary">
         Time signature
       </legend>
       <div className="flex items-center gap-4">

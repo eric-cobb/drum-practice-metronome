@@ -163,7 +163,7 @@ export function PatternGrid({ exercise }: { exercise: Exercise }) {
                 const v = e.target.value as Voice;
                 if (v) setAdded((a) => [...a, v]);
               }}
-              className="surface-deep h-8 rounded-[7px] px-2 text-xs text-fg-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="surface-deep h-8 rounded-[8px] px-2 text-xs text-fg-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <option value="" disabled>
                 + Add voice…
@@ -267,7 +267,7 @@ function SnareLane({
               } — click to cycle`}
               className={cn(
                 CELL,
-                'rounded-[7px] font-semibold transition',
+                'rounded-[8px] font-semibold transition',
                 'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
                 hasSnare
                   ? 'surface-deep text-fg hover:brightness-110'
@@ -312,7 +312,7 @@ function VoiceLane({
               aria-label={`${VOICE_LABEL[voice]} at position ${c.pos + 1}${c.bar > 0 ? ` bar ${c.bar + 1}` : ''}: ${on ? 'on' : 'off'}`}
               className={cn(
                 CELL,
-                'rounded-[7px] text-base transition',
+                'rounded-[8px] text-base transition',
                 'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
                 on
                   ? 'bg-accent/20 text-accent'
@@ -364,7 +364,7 @@ function CellRow({
               aria-pressed={spec.on}
               className={cn(
                 CELL,
-                'rounded-[7px] transition disabled:opacity-25',
+                'rounded-[8px] transition disabled:opacity-25',
                 spec.small ? 'text-xs' : 'text-base font-bold',
                 'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
                 spec.on

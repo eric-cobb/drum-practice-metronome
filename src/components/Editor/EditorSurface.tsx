@@ -112,7 +112,7 @@ export function EditorSurface() {
       </div>
 
       {error && (
-        <p className="mt-4 rounded-[10px] border border-danger px-3 py-2 text-xs text-danger-text">
+        <p className="mt-4 rounded-[8px] border border-danger px-3 py-2 text-xs text-danger-text">
           {error}
         </p>
       )}
@@ -131,10 +131,10 @@ export function EditorSurface() {
           <div className="flex flex-col gap-6">
             {active ? (
               <>
-                <div className="surface-card rounded-[14px] p-4">
+                <div className="surface-card rounded-[16px] p-4">
                   <ExerciseMetaForm exercise={active} />
                 </div>
-                <div className="surface-card rounded-[14px] p-4">
+                <div className="surface-card rounded-[16px] p-4">
                   <PatternGrid exercise={active} />
                 </div>
                 <div>

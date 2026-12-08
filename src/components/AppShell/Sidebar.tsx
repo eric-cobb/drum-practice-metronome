@@ -22,20 +22,17 @@ export function Sidebar() {
         borderColor: 'var(--sidebar-border)',
       }}
     >
-      {/* Accent strip — full width, 6px, gradient at 0.6 opacity. */}
-      <div className="bg-accent-gradient h-1.5 w-full opacity-60" aria-hidden />
-
       {/* Logo mark — the InThePocket play-circle (brand mark). */}
-      <div className="flex h-16 items-center justify-center">
+      <div className="flex h-[4.5rem] items-center justify-center">
         <img
           src="/favicon.png"
           alt="InThePocket"
-          className="h-9 w-auto"
+          className="h-8 w-auto"
           draggable={false}
         />
       </div>
 
-      <ul className="flex flex-col">
+      <ul className="flex flex-col items-center gap-1">
         {DESTINATIONS.map(({ id, label, icon: Icon }) => {
           const active = activeView === id;
           return (
@@ -46,23 +43,16 @@ export function Sidebar() {
                 aria-current={active ? 'page' : undefined}
                 title={label}
                 className={cn(
-                  'relative flex h-16 w-16 flex-col items-center justify-center gap-1',
-                  'transition-[background-color] duration-[120ms]',
-                  'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset',
+                  'relative flex h-[3.4rem] w-[3.1rem] flex-col items-center justify-center gap-1 rounded-[8px]',
+                  'transition-colors duration-[120ms]',
+                  'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
                   active
-                    ? 'text-[color:var(--color-nav-active)]'
-                    : 'text-fg-muted hover:bg-fg/5 hover:text-fg-secondary',
+                    ? 'bg-fg/[0.07] text-[color:var(--color-nav-active)]'
+                    : 'text-fg-muted hover:bg-fg/[0.04] hover:text-fg-secondary',
                 )}
-                style={active ? { backgroundColor: 'rgba(139, 92, 246, 0.18)' } : undefined}
               >
-                {active && (
-                  <span
-                    className="bg-accent-gradient absolute left-0 top-0 h-full w-[3px]"
-                    aria-hidden
-                  />
-                )}
                 <Icon size={20} strokeWidth={1.5} aria-hidden />
-                <span className="text-[9px] font-medium tracking-[0.02em]">{label}</span>
+                <span className="text-[0.55rem] font-medium">{label}</span>
               </button>
             </li>
           );

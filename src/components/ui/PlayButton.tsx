@@ -17,9 +17,16 @@ interface PlayButtonProps {
 }
 
 const DIAMETER: Record<NonNullable<PlayButtonProps['size']>, number> = {
-  free: 184,
-  exercise: 152,
+  free: 168,
+  exercise: 100,
   compact: 64,
+};
+
+/** Halo ring width per size (the face's soft outer ring, --play-ring). */
+const RING: Record<NonNullable<PlayButtonProps['size']>, number> = {
+  free: 12,
+  exercise: 10,
+  compact: 6,
 };
 
 /** The signature element: gradient face with an atmospheric bloom behind it and
@@ -63,7 +70,7 @@ export function PlayButton({
         onClick={onClick}
         aria-label={ariaLabel ?? (playing ? 'Stop' : 'Start')}
         className={cn('play-button-v2 grid place-items-center', !playing && 'is-stopped')}
-        style={{ width: d, height: d }}
+        style={{ width: d, height: d, ['--play-ring' as string]: `${RING[size]}px` }}
       >
         <span className="play-bloom-inner" aria-hidden />
         <Icon

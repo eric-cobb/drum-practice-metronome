@@ -132,7 +132,7 @@ export function TourSpotlight() {
       {/* Spotlight: a transparent box over the target whose huge box-shadow
           darkens the rest of the screen. */}
       <div
-        className="pointer-events-none fixed z-[81] rounded-[12px]"
+        className="pointer-events-none fixed z-[81] rounded-[8px]"
         style={{
           top: rect.top - PAD,
           left: rect.left - PAD,
@@ -151,7 +151,7 @@ export function TourSpotlight() {
         role="dialog"
         aria-modal="true"
         aria-label={step.title}
-        className="dialog-in surface-popover fixed z-[82] rounded-2xl p-4"
+        className="dialog-in surface-popover fixed z-[82] rounded-[16px] p-4"
         style={{ width: CALLOUT_W, ...calloutStyle }}
       >
         <h3 className="text-sm font-medium text-fg">{step.title}</h3>

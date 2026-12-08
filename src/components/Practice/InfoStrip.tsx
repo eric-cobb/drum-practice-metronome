@@ -4,22 +4,11 @@ import {
   selectCurrentSection,
 } from '../../state/exercises';
 import { SUBDIVISION_LABELS, formatTimeSignature } from '../../types';
-import { Card } from '../ui';
+import { cn } from '../ui';
 
-function Cell({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex min-w-0 flex-col items-center justify-center gap-0.5 px-2 py-2 sm:flex-1 sm:py-0">
-      <span className="whitespace-nowrap text-[10px] font-medium uppercase tracking-[0.1em] text-fg-tertiary">
-        {label}
-      </span>
-      <span className="max-w-full truncate text-xs font-medium text-fg">{value}</span>
-    </div>
-  );
-}
-
-/** Exercise-mode info strip below the notation (DESIGN-v2 §6): time
- *  signature, subdivision, count-in and section, in a 48px row split by
- *  hairlines (a 2×2 grid on phones). Read-only (the exercise determines these). */
+/** Exercise details under the page title (Studio): time signature,
+ *  subdivision, count-in and section as one quiet line, dot-separated.
+ *  Read-only (the exercise determines these). */
 export function InfoStrip() {
   const exercise = useExerciseStore(selectCurrentExercise);
   const section = useExerciseStore(selectCurrentSection);
@@ -28,21 +17,30 @@ export function InfoStrip() {
 
   if (!exercise) return null;
 
-  const countIn = countInEnabled
-    ? `${countInBars} bar${countInBars === 1 ? '' : 's'}`
-    : 'Off';
+  // The section is dropped on phones: it's in the selector, and a wrapped
+  // second line would start with a stray separator dot.
+  const items: { text: string; phoneHidden?: boolean }[] = [
+    { text: formatTimeSignature(exercise.timeSignature) },
+    { text: `${SUBDIVISION_LABELS[exercise.subdivision]} notes` },
+    {
+      text: countInEnabled
+        ? `${countInBars} bar${countInBars === 1 ? '' : 's'} count-in`
+        : 'No count-in',
+    },
+    ...(section?.title ? [{ text: section.title, phoneHidden: true }] : []),
+  ];
 
   return (
-    // Phones: a 2×2 grid (four cells don't fit across 375px without clipping
-    // the section name). sm+: the 48px single row with hairline separators.
-    <Card
-      surface="card"
-      className="grid grid-cols-2 divide-fg/10 max-sm:[&>*:nth-child(-n+2)]:border-b max-sm:[&>*:nth-child(odd)]:border-r max-sm:[&>*]:border-fg/10 sm:flex sm:h-12 sm:items-stretch sm:divide-x"
-    >
-      <Cell label="Time sig" value={formatTimeSignature(exercise.timeSignature)} />
-      <Cell label="Subdivision" value={SUBDIVISION_LABELS[exercise.subdivision]} />
-      <Cell label="Count-in" value={countIn} />
-      <Cell label="Section" value={section?.title ?? '—'} />
-    </Card>
+    <ul className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-fg-secondary" aria-label="Exercise details">
+      {items.map((item, i) => (
+        <li
+          key={item.text}
+          className={cn('flex items-center gap-2.5', item.phoneHidden && 'max-sm:hidden')}
+        >
+          {i > 0 && <span className="h-1 w-1 rounded-full bg-fg-muted" aria-hidden />}
+          {item.text}
+        </li>
+      ))}
+    </ul>
   );
 }

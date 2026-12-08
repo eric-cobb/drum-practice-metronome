@@ -58,7 +58,7 @@ export function RepControl({
   const currentRep = useMetronomeStore((s) => s.currentRep);
   const targetReps = useMetronomeStore((s) => s.targetReps);
   const compact = variant === 'compact';
-  const size = compact ? 'text-[30px]' : variant === 'free' ? 'text-[56px]' : 'text-[48px]';
+  const size = compact ? 'text-[27px]' : variant === 'free' ? 'text-[56px]' : 'text-[48px]';
 
   const value = (
     <>
@@ -69,11 +69,6 @@ export function RepControl({
 
   return (
     <div data-tour="reps" className={cn('flex flex-col items-center', compact ? 'gap-0.5' : 'gap-1')}>
-      {!compact && (
-        <span className="text-[10px] font-medium uppercase tracking-[0.1em] text-fg-tertiary">
-          Reps
-        </span>
-      )}
       {isPlaying ? (
         <div
           className={cn('whitespace-nowrap font-medium leading-none tabular-nums text-fg', size)}
@@ -96,7 +91,7 @@ export function RepControl({
               onClick={toggle}
               aria-label="Rep counter settings"
               className={cn(
-                'whitespace-nowrap rounded-[10px] px-2 font-medium leading-none tabular-nums text-fg',
+                'whitespace-nowrap rounded-[8px] px-2 font-medium leading-none tabular-nums text-fg',
                 'hover:text-[color:var(--color-accent-text)] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
                 size,
               )}
@@ -108,11 +103,7 @@ export function RepControl({
           {() => <RepPopoverBody showBarsPerRep={variant === 'free'} />}
         </Popover>
       )}
-      {compact && (
-        <span className="text-[9px] font-medium uppercase tracking-[0.12em] text-fg-tertiary">
-          Reps
-        </span>
-      )}
+      <span className={cn('text-fg-tertiary', compact ? 'text-[0.6rem]' : 'text-xs')}>reps</span>
     </div>
   );
 }

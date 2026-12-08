@@ -57,7 +57,7 @@ function BpmPopoverBody() {
       <button
         type="button"
         onClick={tapTempo}
-        className="surface-deep h-9 w-full rounded-[10px] text-sm font-medium text-fg hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="surface-deep h-9 w-full rounded-[8px] text-sm font-medium text-fg hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         Tap tempo
       </button>
@@ -77,7 +77,7 @@ interface BpmControlProps {
 const NUMERAL: Record<NonNullable<BpmControlProps['variant']>, string> = {
   free: 'text-[56px] min-w-[2.2ch]',
   exercise: 'text-[48px] min-w-[2.2ch]',
-  compact: 'text-[30px] min-w-[2.1ch]',
+  compact: 'text-[27px] min-w-[2.1ch]',
 };
 
 /** Press-and-hold repeat for the ± steppers: one step on press, then after a
@@ -129,17 +129,12 @@ export function BpmControl({
     'grid shrink-0 place-items-center rounded-full text-fg-secondary select-none touch-none',
     'surface-deep border border-line transition active:scale-90 hover:text-fg hover:brightness-110',
     'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent motion-reduce:transition-none',
-    compact ? 'h-10 w-10' : 'h-9 w-9',
+    'h-9 w-9',
   );
 
   return (
     <div data-tour="bpm" className="flex flex-col items-center gap-1">
-      {!compact && (
-        <span className="text-[10px] font-medium uppercase tracking-[0.1em] text-fg-tertiary">
-          Tempo
-        </span>
-      )}
-      <div className={cn('flex items-center', compact ? 'gap-1' : 'gap-2')}>
+      <div className={cn('flex items-center', compact ? 'gap-0.5' : 'gap-2')}>
         <button type="button" aria-label="Decrease tempo" className={stepper} {...hold(-1)}>
           <Minus size={compact ? 18 : 16} strokeWidth={2} aria-hidden />
         </button>
@@ -155,17 +150,20 @@ export function BpmControl({
               onClick={toggle}
               aria-label={`Tempo ${bpm} beats per minute — open tempo settings`}
               className={cn(
-                'flex flex-col items-center rounded-[10px] px-1 font-medium leading-none tabular-nums text-fg',
+                'flex flex-col items-center rounded-[8px] px-1 font-medium leading-none tabular-nums text-fg',
                 'hover:text-[color:var(--color-accent-text)] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
                 NUMERAL[variant],
               )}
             >
               <span aria-live="polite">{bpm}</span>
-              {compact && (
-                <span className="mt-0.5 text-[9px] font-medium uppercase tracking-[0.12em] text-fg-tertiary">
-                  BPM
-                </span>
-              )}
+              <span
+                className={cn(
+                  'font-normal tracking-normal text-fg-tertiary',
+                  compact ? 'mt-0.5 text-[0.6rem]' : 'mt-1.5 text-xs',
+                )}
+              >
+                bpm
+              </span>
             </button>
           )}
         >
