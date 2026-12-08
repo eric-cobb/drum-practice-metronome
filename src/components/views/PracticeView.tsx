@@ -8,6 +8,7 @@ import { InfoStrip } from '../Practice/InfoStrip';
 import { TransportBar } from '../Practice/TransportBar';
 import { CompletionToast } from '../Practice/CompletionToast';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { cn } from '../ui';
 
 /** Practice view — the metronome (Studio). A page header (in Exercise mode the
  *  exercise title, which opens the selector, plus its details line; the mode
@@ -24,7 +25,15 @@ export function PracticeView() {
     <div className="relative h-full min-h-0">
       <CompletionToast />
       <div className="flex h-full min-h-0 flex-col overflow-auto">
-        <header className="mx-auto flex w-full max-w-[1080px] shrink-0 flex-col-reverse gap-3 px-4 pt-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6 sm:px-8 sm:pt-8">
+        <header
+          className={cn(
+            'mx-auto flex w-full shrink-0 flex-col-reverse gap-3 px-4 pt-4',
+            'sm:flex-row sm:items-end sm:justify-between sm:gap-6 sm:px-8 sm:pt-8',
+            // Exercise mode runs full width (up to 1600px) so long notation has
+            // room; the header matches it so the title lines up with the sheet.
+            mode === 'exercise' ? 'max-w-[1600px]' : 'max-w-[1080px]',
+          )}
+        >
           <div className="flex min-w-0 flex-col gap-1.5">
             {mode === 'exercise' ? (
               <>
