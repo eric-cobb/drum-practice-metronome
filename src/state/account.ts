@@ -33,6 +33,21 @@ interface AccountState {
 /** Set while signed in, so the next startup knows to load Firebase and
  *  restore the session instead of waiting for a click. */
 const SIGNED_IN_HINT_KEY = 'metronome-account-signed-in';
+/** Set (per tab) while a redirect sign-in is under way, so the reload knows to
+ *  collect its result. */
+const REDIRECT_PENDING_KEY = 'metronome-account-redirect';
+/** How long restoring a saved sign-in may take before giving up. */
+const RESTORE_TIMEOUT_MS = 15_000;
+
+function sessionFlag(key: string, value?: boolean): boolean {
+  try {
+    if (value === true) sessionStorage.setItem(key, '1');
+    if (value === false) sessionStorage.removeItem(key);
+    return sessionStorage.getItem(key) === '1';
+  } catch {
+    return false;
+  }
+}
 
 // --- Pure helpers (tested) ---------------------------------------------------
 
@@ -99,16 +114,18 @@ export const useAccountStore = create<AccountState>((set) => ({
       const provider = new authModule.GoogleAuthProvider();
       // A redirect reloads the app; the hint makes the reload pick up the
       // result (initAccount), and is cleared again if it didn't sign you in.
+      const resolver = authModule.browserPopupRedirectResolver;
       const redirect = () => {
         writeLocal(SIGNED_IN_HINT_KEY, '1');
-        return authModule.signInWithRedirect(auth, provider);
+        sessionFlag(REDIRECT_PENDING_KEY, true);
+        return authModule.signInWithRedirect(auth, provider, resolver);
       };
       if (isStandalone()) {
         await redirect();
         return; // the page navigates away
       }
       try {
-        await authModule.signInWithPopup(auth, provider);
+        await authModule.signInWithPopup(auth, provider, resolver);
       } catch (err) {
         if (!shouldFallBackToRedirect(err)) throw err;
         await redirect();
@@ -160,12 +177,19 @@ function watchAuth(): void {
         }));
       }
     });
-    // Surface a failed redirect sign-in (the popup path reports its own).
-    authModule.getRedirectResult(auth).catch((err) => {
-      const message = signInErrorMessage(err);
-      if (message) console.error('Sign-in failed.', err);
-      useAccountStore.setState({ status: 'signed-out', error: message });
-    });
+    // Back from a redirect sign-in: collect its result, surfacing a failure
+    // (the popup path reports its own). Skipped otherwise, since it loads
+    // the redirect helper frame.
+    if (sessionFlag(REDIRECT_PENDING_KEY)) {
+      sessionFlag(REDIRECT_PENDING_KEY, false);
+      authModule
+        .getRedirectResult(auth, authModule.browserPopupRedirectResolver)
+        .catch((err) => {
+          const message = signInErrorMessage(err);
+          if (message) console.error('Sign-in failed.', err);
+          useAccountStore.setState({ status: 'signed-out', error: message });
+        });
+    }
   });
 }
 
@@ -176,11 +200,14 @@ export function initAccount(): void {
   if (readLocal(SIGNED_IN_HINT_KEY) !== '1') return;
   useAccountStore.setState({ status: 'loading' });
   watchAuth();
-  loadFirebase().catch((err) => {
-    console.error('Could not load the account service.', err);
+  const giveUp = (err?: unknown) => {
+    if (useAccountStore.getState().status !== 'loading') return;
+    if (err) console.error('Could not restore sign-in.', err);
     useAccountStore.setState({
       status: 'signed-out',
       error: "Couldn't restore your sign-in. Check your connection.",
     });
-  });
+  };
+  loadFirebase().catch(giveUp);
+  window.setTimeout(giveUp, RESTORE_TIMEOUT_MS);
 }

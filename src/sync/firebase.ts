@@ -25,7 +25,16 @@ export function loadFirebase(): Promise<FirebaseHandles> {
       import('firebase/auth'),
     ]);
     const app = initializeApp(config);
-    const auth = authModule.getAuth(app);
+    // Not getAuth(): that also sets up the popup/redirect helper, which loads
+    // a hidden frame from the auth domain at startup and holds up restoring
+    // a saved sign-in until it loads (forever, where third-party frames are
+    // blocked). The helper is passed only to the calls that need it.
+    const auth = authModule.initializeAuth(app, {
+      persistence: [
+        authModule.indexedDBLocalPersistence,
+        authModule.browserLocalPersistence,
+      ],
+    });
     return { app, auth, authModule };
   })();
   // Allow a retry after a failed download (offline, say).
