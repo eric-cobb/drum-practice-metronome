@@ -21,6 +21,7 @@ import type {
   ExerciseSet,
   ExerciseSetSummary,
   LoadedSet,
+  ManualBpm,
   Section,
   SetState,
 } from '../types';
@@ -39,6 +40,8 @@ import {
 } from '../data/loadExerciseSet';
 import { useMetronomeStore } from './metronome';
 import { useProgressStore } from './progress';
+import { useSessionStore } from './sessions';
+import { lastCompletedSession, startingBpm } from './tempoProgression';
 import { readLocal, writeLocal } from '../storage';
 
 export const COUNT_IN_BARS_MIN = 1;
@@ -60,6 +63,37 @@ function writeActiveSetId(id: string): void {
 }
 /** Coerce one persisted SetState, dropping anything malformed so corrupt
  *  localStorage can't feed a NaN BPM or missing exercise id into the store. */
+// Tempo changes the app makes itself (loading an exercise, the progression
+// step-up, restoring a saved tempo) run inside `appTempo`, so the App's BPM
+// subscriber can tell them apart from a tempo the user set by hand, which is
+// remembered per exercise (SetState.manualBpm).
+let appTempoDepth = 0;
+export function isAppTempoChange(): boolean {
+  return appTempoDepth > 0;
+}
+export function appTempo(fn: () => void): void {
+  appTempoDepth += 1;
+  try {
+    fn();
+  } finally {
+    appTempoDepth -= 1;
+  }
+}
+
+function sanitizeManualBpm(
+  value: unknown,
+): Record<string, ManualBpm> | undefined {
+  if (typeof value !== 'object' || value === null) return undefined;
+  const out: Record<string, ManualBpm> = {};
+  for (const [id, v] of Object.entries(value as Record<string, unknown>)) {
+    const r = v as Record<string, unknown> | null;
+    const bpm = Number(r?.bpm);
+    const at = Number(r?.at);
+    if (Number.isFinite(bpm) && Number.isFinite(at)) out[id] = { bpm, at };
+  }
+  return out;
+}
+
 function sanitizeSetState(setId: string, value: unknown): SetState | null {
   if (typeof value !== 'object' || value === null) return null;
   const v = value as Record<string, unknown>;
@@ -73,6 +107,7 @@ function sanitizeSetState(setId: string, value: unknown): SetState | null {
       typeof v.sectionsCollapsed === 'object' && v.sectionsCollapsed !== null
         ? (v.sectionsCollapsed as Record<string, boolean>)
         : {},
+    manualBpm: sanitizeManualBpm(v.manualBpm),
   };
 }
 function readSetStates(): Record<string, SetState> {
@@ -169,6 +204,17 @@ interface ExerciseState {
   syncActiveBpm: (bpm: number) => void;
 
   applyCurrentToMetronome: (options?: NavOptions) => void;
+  /** Last completed tempo + the progression step for the current exercise, or
+   *  null if it has never been completed (reads the session log). */
+  /** (Name kept for history.) The tempo this exercise should start at: a
+   *  tempo set by hand since the last completion, else last completed + 5;
+   *  null when there's neither. */
+  historyBpm: () => number | null;
+  /** Set the live tempo to `historyBpm()` when there is one. Used once the
+   *  session log has loaded, and after finishing the last exercise of a set. */
+  applyHistoryTempo: () => void;
+  /** Remember a tempo the user set by hand on this exercise. */
+  recordManualBpm: (exerciseId: string, bpm: number, at: number) => void;
 
   // User-set CRUD (ARCHITECTURE §Import / Export / Delete flows). These wrap
   // the loader functions and refresh the in-store registry on success so the
@@ -322,8 +368,12 @@ export const useExerciseStore = create<ExerciseState>((set, get) => {
       });
       writeActiveSetId(activeId);
       get().applyCurrentToMetronome();
+      // The persisted live tempo applies only to exercises with no completed
+      // run; otherwise the progression tempo (last completed + step) wins.
       const savedBpm = states[activeId].currentBpm;
-      if (savedBpm) useMetronomeStore.getState().setBpm(savedBpm);
+      if (savedBpm && get().historyBpm() === null) {
+        appTempo(() => useMetronomeStore.getState().setBpm(savedBpm));
+      }
       void useProgressStore.getState().loadSet(activeId);
     },
 
@@ -364,7 +414,11 @@ export const useExerciseStore = create<ExerciseState>((set, get) => {
         setComplete: false,
       });
       get().applyCurrentToMetronome();
-      useMetronomeStore.getState().setBpm(states[setId].currentBpm);
+      if (get().historyBpm() === null) {
+        appTempo(() =>
+          useMetronomeStore.getState().setBpm(states[setId].currentBpm),
+        );
+      }
       void useProgressStore.getState().loadSet(setId);
     },
 
@@ -444,6 +498,46 @@ export const useExerciseStore = create<ExerciseState>((set, get) => {
       set({ setStates: states });
     },
 
+    historyBpm: () => {
+      const state = get();
+      if (!state.loadedSet || !state.currentExerciseId) return null;
+      const manual = state.activeSetId
+        ? state.setStates[state.activeSetId]?.manualBpm?.[
+            state.currentExerciseId
+          ]
+        : undefined;
+      return startingBpm(
+        lastCompletedSession(
+          useSessionStore.getState().sessions,
+          state.loadedSet.id,
+          state.currentExerciseId,
+        ),
+        manual,
+      );
+    },
+
+    applyHistoryTempo: () => {
+      const bpm = get().historyBpm();
+      if (bpm !== null)
+        appTempo(() => useMetronomeStore.getState().setBpm(bpm));
+    },
+
+    recordManualBpm: (exerciseId, bpm, at) => {
+      const state = get();
+      if (!state.activeSetId) return;
+      const current = state.setStates[state.activeSetId];
+      if (!current) return;
+      const states = {
+        ...state.setStates,
+        [state.activeSetId]: {
+          ...current,
+          manualBpm: { ...current.manualBpm, [exerciseId]: { bpm, at } },
+        },
+      };
+      writeSetStates(states);
+      set({ setStates: states });
+    },
+
     syncActiveBpm: (bpm) => {
       const state = get();
       if (!state.activeSetId) return;
@@ -461,15 +555,23 @@ export const useExerciseStore = create<ExerciseState>((set, get) => {
       const state = get();
       const exercise = selectCurrentExercise(state);
       if (!exercise || !state.loadedSet) return;
-      useMetronomeStore.getState().applyConfig({
-        ...(options?.preserveBpm
-          ? {}
-          : { bpm: exercise.recommendedBpm ?? state.loadedSet.defaultBpm }),
-        timeSignature: exercise.timeSignature,
-        subdivision: exercise.subdivision,
-        barsPerRep: exercise.pattern.length,
-        targetReps: exercise.targetReps ?? state.loadedSet.defaultTargetReps,
-      });
+      const loadedSet = state.loadedSet;
+      appTempo(() =>
+        useMetronomeStore.getState().applyConfig({
+          ...(options?.preserveBpm
+            ? {}
+            : {
+                bpm:
+                  get().historyBpm() ??
+                  exercise.recommendedBpm ??
+                  loadedSet.defaultBpm,
+              }),
+          timeSignature: exercise.timeSignature,
+          subdivision: exercise.subdivision,
+          barsPerRep: exercise.pattern.length,
+          targetReps: exercise.targetReps ?? loadedSet.defaultTargetReps,
+        }),
+      );
     },
 
     // --- User-set CRUD --------------------------------------------------

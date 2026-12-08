@@ -15,7 +15,7 @@
 import { create } from 'zustand';
 import type { MetronomeConfig, Mode } from '../types';
 import { useMetronomeStore } from './metronome';
-import { useExerciseStore } from './exercises';
+import { appTempo, useExerciseStore } from './exercises';
 import { readLocal, writeLocal } from '../storage';
 
 const STORAGE_KEY = 'metronome-mode';
@@ -63,7 +63,10 @@ export const useModeStore = create<ModeState>((set, get) => ({
       useMetronomeStore.getState().setRamp(null);
     } else {
       const snapshot = get().freeSnapshot;
-      if (snapshot) useMetronomeStore.getState().applyConfig(snapshot);
+      // Mode is still 'exercise' at this point; mark this as the app's own
+      // tempo change so it isn't saved as a manual tempo for the exercise.
+      if (snapshot)
+        appTempo(() => useMetronomeStore.getState().applyConfig(snapshot));
     }
     set({ mode });
   },
