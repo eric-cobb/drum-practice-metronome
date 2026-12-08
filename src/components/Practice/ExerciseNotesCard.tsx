@@ -7,7 +7,7 @@ export function ExerciseNotesCard() {
   if (!exercise?.notes) return null;
 
   return (
-    <p className="max-w-[68ch] text-sm leading-relaxed text-fg-secondary">
+    <p className="text-sm leading-relaxed text-fg-secondary">
       {exercise.notes}
     </p>
   );

@@ -7,7 +7,7 @@
 > - **Paper for notation.** Notation always sits on a warm paper sheet (`.paper`, `#f6f3ec`) in both themes, which re-scopes the notation, sticking and verdict tokens to on-paper values.
 > - **Type.** Geist (`@fontsource-variable/geist`, bundled for offline use) everywhere, with `tabular-nums` on changing numbers. Page titles ~1.55rem semibold with tight tracking. Labels are sentence case at `text-xs` or larger — no 9–11px all-caps labels. Units sit under numbers ("bpm", "reps").
 > - **Corners.** 8px for controls and small surfaces, 16px for large surfaces, fully round for pills and circular buttons. Nothing else.
-> - **Widths.** 1080px for Practice, Library and History; 720px for Settings and the Free-mode body.
+> - **Widths.** Exercise mode runs up to 1600px so long notation has room; 1080px for Library, History and the Free-mode header; 720px for Settings and the Free-mode body. Body text under the notation runs the full width rather than a reading measure.
 > - **Contrast.** Muted and tertiary text ≥4.5:1 on every surface in both themes.
 
 This document supersedes the original `DESIGN.md` entirely. It defines the visual language, information architecture, and component specs for the redesigned app. Where v2 conflicts with the original DESIGN.md, v2 wins.

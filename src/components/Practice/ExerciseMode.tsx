@@ -18,14 +18,14 @@ export function ExerciseMode({ phone = false }: { phone?: boolean }) {
   // half-populated controls for an absent exercise.
   if (!exercise) {
     return (
-      <div className="mx-auto flex w-full max-w-[1080px] items-center justify-center px-6 py-20">
+      <div className="mx-auto flex w-full max-w-[1600px] items-center justify-center px-6 py-20">
         <p className="text-sm text-fg-tertiary">Loading exercise…</p>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[1080px] flex-col gap-5 px-4 pb-6 pt-4 sm:gap-6 sm:px-8 sm:pt-6">
+    <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-5 px-4 pb-6 pt-4 sm:gap-6 sm:px-8 sm:pt-6">
       {setComplete && (
         <div
           className="bg-accent-gradient-soft rounded-[8px] border border-[color:var(--color-accent)] px-4 py-2 text-center text-sm font-medium text-[color:var(--color-accent-text)]"
