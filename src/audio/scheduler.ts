@@ -75,6 +75,27 @@ function emit(event: SchedulerEvent): void {
   listeners.forEach((listener) => listener(event));
 }
 
+/** One scheduled grid position, published at SCHEDULE time (≈100 ms ahead of
+ *  when it sounds) so performance tracking already knows the slot when a
+ *  slightly-early hit arrives. Separate from SchedulerEvent: those fire at play
+ *  time and drive visuals (SPEC §14, ARCHITECTURE §Performance tracking). */
+export interface GridTick {
+  time: number;
+  barIndex: number;
+  noteIndex: number;
+  barCount: number;
+  subInPulse: number;
+  subsPerPulse: number;
+  interval: number;
+}
+type GridListener = (tick: GridTick) => void;
+const gridListeners = new Set<GridListener>();
+
+export function onGridTick(listener: GridListener): () => void {
+  gridListeners.add(listener);
+  return () => gridListeners.delete(listener);
+}
+
 let audioContext: AudioContext | null = null;
 let timerId: number | null = null;
 
@@ -234,7 +255,7 @@ function publishPosition(time: number): void {
  *  subdivision). */
 function scheduleMainTick(time: number): void {
   const ctx = getAudioContext();
-  const { subdivision, timeSignature, accentPattern, barsPerRep } =
+  const { subdivision, timeSignature, accentPattern, barsPerRep, bpm } =
     useMetronomeStore.getState();
   const { isCompound } = getBeatGrouping(timeSignature);
   const subsPerPulse = subdivisionsPerPulse(
@@ -265,6 +286,19 @@ function scheduleMainTick(time: number): void {
     publishPosition(time);
   } else {
     if (!dropoutMuted) playClick(ctx, time, 'sub');
+  }
+
+  if (gridListeners.size > 0) {
+    const tick: GridTick = {
+      time,
+      barIndex: barIdx,
+      noteIndex: noteIdx,
+      barCount: position.barCount,
+      subInPulse: position.subTickInPulse,
+      subsPerPulse: subsPerPulse,
+      interval: 60 / bpm / subsPerPulse,
+    };
+    gridListeners.forEach((l) => l(tick));
   }
 
   // Current-note highlight: emit at play time so the notation cursor lands on

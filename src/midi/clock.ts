@@ -23,6 +23,16 @@ export function perfToAudioTime(ctx: AudioContext, perfMs: number): number {
   return ctx.currentTime + (perfMs - performance.now()) / 1000;
 }
 
+/** Inverse of perfToAudioTime (used to simulate a kit in dev/tests). */
+export function audioToPerfTime(ctx: AudioContext, audioTime: number): number {
+  const ts =
+    typeof ctx.getOutputTimestamp === 'function' ? ctx.getOutputTimestamp() : null;
+  if (ts && ts.contextTime !== undefined && ts.performanceTime !== undefined && ts.performanceTime > 0) {
+    return ts.performanceTime + (audioTime - ts.contextTime) * 1000;
+  }
+  return performance.now() + (audioTime - ctx.currentTime) * 1000;
+}
+
 /** The corrected time a hit actually landed, in AudioContext seconds: the
  *  converted MIDI stamp minus the calibrated end-to-end latency. */
 export function hitAudioTime(ctx: AudioContext, perfMs: number, latencyMs: number): number {

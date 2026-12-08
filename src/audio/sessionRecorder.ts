@@ -11,9 +11,11 @@
 import { useMetronomeStore } from '../state/metronome';
 import { useModeStore } from '../state/mode';
 import { useExerciseStore, selectCurrentExercise } from '../state/exercises';
-import { useSessionStore } from '../state/sessions';
+import { useSessionStore, saveHitLog } from '../state/sessions';
 import { useProgressStore } from '../state/progress';
 import { onSchedulerEvent } from './scheduler';
+import { cancelTracking, finishTracking } from '../tracking/tracker';
+import { packHits } from '../tracking/hitLog';
 import type { Session } from '../types';
 
 /** Everything fixed at the moment playback starts. */
@@ -75,6 +77,7 @@ function begin(): void {
 
 /** Drop the in-progress session without saving (Esc/discard, SPEC §9). */
 function discardPending(): void {
+  cancelTracking();
   unsubscribeReps?.();
   unsubscribeReps = null;
   pending = null;
@@ -82,6 +85,7 @@ function discardPending(): void {
 
 function end(completed: boolean): void {
   if (!pending) return;
+  const tracked = finishTracking();
   unsubscribeReps?.();
   unsubscribeReps = null;
 
@@ -102,12 +106,16 @@ function end(completed: boolean): void {
     repsCompleted,
     completed,
     notes: '',
+    ...(tracked ? { performance: tracked.summary } : {}),
   };
   // Fire-and-forget, but surface a failed save (blocked/full IndexedDB) instead
   // of swallowing it as an unhandled rejection that silently loses the session.
   void useSessionStore
     .getState()
     .saveSession(session)
+    .then((id) => {
+      if (tracked) return saveHitLog(packHits(id, tracked.matcher.scored));
+    })
     .catch((err) => console.error('Could not save session.', err));
 
   // Update the progress table for exercise sessions (SPEC §7). The set's

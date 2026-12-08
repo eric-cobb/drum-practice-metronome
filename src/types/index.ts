@@ -1,4 +1,5 @@
 // Shared types for the metronome app.
+import type { PerformanceSummary } from '../tracking/types';
 // Later phases (dropout, ramp, sessions) will extend this file.
 
 export type Denominator = 2 | 4 | 8;
@@ -296,6 +297,8 @@ export interface Session {
   rampConfig: RampConfig | null;
   completed: boolean; // true if the rep target was hit
   notes: string; // retrospective, edited from the log
+  /** MIDI performance summary (SPEC §14); absent when no kit was tracked. */
+  performance?: PerformanceSummary;
 }
 
 /** The export/import file shape (SPEC §4). Wrapping the array in an object lets

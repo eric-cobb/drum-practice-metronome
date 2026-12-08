@@ -4,6 +4,16 @@ import { renderExerciseNotation, NOTATION_HEIGHT } from './renderNotation';
 import { onSchedulerEvent } from '../../audio/scheduler';
 import { SUBDIVISION_LABELS } from '../../types';
 import { usePreferences } from '../../state/preferences';
+import { onTrackingEvent } from '../../tracking/tracker';
+
+const HIT_CLASSES = ['hit-tight', 'hit-good', 'hit-off', 'hit-wrong', 'hit-miss'];
+
+function markNote(bar: number, note: number, cls: string | null): void {
+  const el = document.getElementById(`note-${bar}-${note}`);
+  if (!el) return;
+  el.classList.remove(...HIT_CLASSES);
+  if (cls) el.classList.add(cls);
+}
 
 /** Comfortable horizontal room per note position. The notation renders at this
  *  natural width and is scaled down to fit narrow viewports — below it, VexFlow
@@ -74,6 +84,14 @@ export function Notation() {
     const unsubscribe = onSchedulerEvent((event) => {
       clear();
       if (event.type === 'note') {
+        // Clear the NEXT note's hit mark from the previous rep just before it
+        // is due again (one grid step ahead — wider than any match window).
+        const bar = exercise?.pattern[event.barIndex];
+        if (bar) {
+          const nextIdx = event.noteIndexInBar + 1;
+          if (nextIdx < bar.length) markNote(event.barIndex, nextIdx, null);
+          else markNote((event.barIndex + 1) % (exercise?.pattern.length ?? 1), 0, null);
+        }
         document
           .getElementById(`note-${event.barIndex}-${event.noteIndexInBar}`)
           ?.classList.add('note-active');
@@ -89,11 +107,27 @@ export function Notation() {
         }
       }
     });
+    // MIDI verdicts color the note that was played (or missed).
+    const unsubscribeTracking = onTrackingEvent((e) => {
+      if (e.type === 'reset') {
+        document
+          .querySelectorAll(HIT_CLASSES.map((c) => `.notation-svg .${c}`).join(','))
+          .forEach((el) => el.classList.remove(...HIT_CLASSES));
+      } else if (e.type === 'miss') {
+        markNote(e.miss.barIndex, e.miss.noteIndex, 'hit-miss');
+      } else if (e.hit.barIndex !== null && e.hit.noteIndex !== null) {
+        const v = e.hit.verdict;
+        if (v === 'tight' || v === 'good' || v === 'off' || v === 'wrong') {
+          markNote(e.hit.barIndex, e.hit.noteIndex, `hit-${v}`);
+        }
+      }
+    });
     return () => {
       clear();
       unsubscribe();
+      unsubscribeTracking();
     };
-  }, []);
+  }, [exercise]);
 
   // Redraw only when the exercise or the render WIDTH changes — never on plain
   // boxWidth jitter (mobile fires those constantly). Re-creating the SVG mid-

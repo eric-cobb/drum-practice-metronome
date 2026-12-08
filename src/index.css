@@ -380,6 +380,10 @@ body,
   --stick-r: #2563eb;
   --stick-l: #c2410c;
   --downbeat-flash: rgba(139, 92, 246, 0.55);
+  /* MIDI hit verdicts (SPEC §14): on time / close / off. */
+  --hit-tight: #15803d;
+  --hit-good: #b45309;
+  --hit-off: #dc2626;
 }
 .dark {
   /* Notation glyphs sit at the muted neutral per DESIGN-v2 §2; the active note
@@ -392,6 +396,9 @@ body,
   --stick-r: #60a5fa;
   --stick-l: #fb923c;
   --downbeat-flash: rgba(167, 139, 250, 0.7);
+  --hit-tight: #4ade80;
+  --hit-good: #fbbf24;
+  --hit-off: #f87171;
 }
 
 .notation-svg :is(path, text, rect) {
@@ -457,6 +464,27 @@ body,
 }
 .sticking-colors .notation-svg text.stick-l {
   fill: var(--stick-l);
+}
+
+/* MIDI hit verdicts on the notehead + stem (Notation.tsx toggles the class when
+   a hit is scored; cleared just before that note comes round again). Wins over
+   the playhead color so the verdict shows the moment you hit. */
+.notation-svg .hit-tight :is(.vf-notehead > text, .vf-stem path) {
+  fill: var(--hit-tight) !important;
+  stroke: var(--hit-tight) !important;
+}
+.notation-svg .hit-good :is(.vf-notehead > text, .vf-stem path) {
+  fill: var(--hit-good) !important;
+  stroke: var(--hit-good) !important;
+}
+.notation-svg :is(.hit-off, .hit-wrong) :is(.vf-notehead > text, .vf-stem path) {
+  fill: var(--hit-off) !important;
+  stroke: var(--hit-off) !important;
+}
+.notation-svg .hit-miss :is(.vf-notehead > text, .vf-stem path) {
+  fill: var(--hit-off) !important;
+  stroke: var(--hit-off) !important;
+  opacity: 0.45;
 }
 
 /* Downbeat flash (Settings → Display): an inset glow on the notation card,

@@ -5,6 +5,7 @@ import { RepProgressBar } from './RepProgressBar';
 import { ConfigPills } from './ConfigPills';
 import { AccentEditor } from './AccentEditor';
 import { SessionNameCard } from './SessionNameCard';
+import { TimingHud } from './TimingHud';
 
 /** Free-mode Practice body (DESIGN-v2 §5): the play composition (BPM · play ·
  *  reps) centered, then the config-pill row, then the accent editor and session
@@ -18,6 +19,7 @@ export function FreeMode() {
         <RepControl variant="free" placement="top" />
         <RepProgressBar />
       </div>
+      <TimingHud />
       <ConfigPills />
       <div className="grid w-full gap-4 sm:grid-cols-2">
         <AccentEditor />
