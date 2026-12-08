@@ -27,10 +27,7 @@ describe('editor store', () => {
   it('cellStroke cycles the targeted position and flags dirty', () => {
     useEditorStore.getState().openNew('my-set');
     useEditorStore.getState().cellStroke(0, 2);
-    expect(active().pattern[0][2]).toEqual({
-      voices: ['snare'],
-      sticking: 'R',
-    });
+    expect(active().pattern[0][2]).toEqual({ voices: ['snare'], sticking: 'R' });
     expect(useEditorStore.getState().dirty).toBe(true);
     // Other positions untouched.
     expect(active().pattern[0][0]).toBe('rest');
@@ -42,11 +39,7 @@ describe('editor store', () => {
     store.cellStroke(0, 0); // → R hit
     store.cellGhost(0, 0); // → ghost
     store.cellAccent(0, 0); // → accent, ghost cleared
-    expect(active().pattern[0][0]).toEqual({
-      voices: ['snare'],
-      sticking: 'R',
-      accent: true,
-    });
+    expect(active().pattern[0][0]).toEqual({ voices: ['snare'], sticking: 'R', accent: true });
   });
 
   it('setSubdivision resizes every bar, preserving overlap', () => {
@@ -71,9 +64,7 @@ describe('editor store', () => {
 
   it('setTimeSignature changes the meter and reshapes the grid', () => {
     useEditorStore.getState().openNew('my-set');
-    useEditorStore
-      .getState()
-      .setTimeSignature({ numerator: 3, denominator: 4 });
+    useEditorStore.getState().setTimeSignature({ numerator: 3, denominator: 4 });
     expect(active().timeSignature.numerator).toBe(3);
     expect(active().pattern[0]).toHaveLength(12); // 3/4 sixteenths
   });
@@ -131,10 +122,7 @@ describe('editor store', () => {
     s().addExercise();
     const [first, second] = s().draft!.exercises;
     s().reorderExercises([second.id, first.id]);
-    expect(s().draft!.exercises.map((e) => e.id)).toEqual([
-      second.id,
-      first.id,
-    ]);
+    expect(s().draft!.exercises.map((e) => e.id)).toEqual([second.id, first.id]);
   });
 
   it('set-metadata setters update the draft and flag dirty', () => {

@@ -19,12 +19,7 @@ const KEY = 'metronome-free-config';
 /** The subset of the metronome config we persist for Free mode. */
 type FreeConfig = Pick<
   MetronomeConfig,
-  | 'bpm'
-  | 'timeSignature'
-  | 'subdivision'
-  | 'barsPerRep'
-  | 'targetReps'
-  | 'accentPattern'
+  'bpm' | 'timeSignature' | 'subdivision' | 'barsPerRep' | 'targetReps' | 'accentPattern'
 >;
 
 export function saveFreeConfig(config: FreeConfig): void {
@@ -37,9 +32,7 @@ function isTimeSignature(v: unknown): v is TimeSignature {
   return (
     Number.isInteger(t.numerator) &&
     (t.denominator === 2 || t.denominator === 4 || t.denominator === 8) &&
-    (t.displayAs === undefined ||
-      t.displayAs === 'cut' ||
-      t.displayAs === 'common')
+    (t.displayAs === undefined || t.displayAs === 'cut' || t.displayAs === 'common')
   );
 }
 
@@ -62,8 +55,7 @@ export function loadFreeConfig(): Partial<MetronomeConfig> | null {
   if (isTimeSignature(p.timeSignature)) {
     out.timeSignature = {
       numerator: (p.timeSignature as TimeSignature).numerator,
-      denominator: (p.timeSignature as TimeSignature)
-        .denominator as Denominator,
+      denominator: (p.timeSignature as TimeSignature).denominator as Denominator,
       displayAs: (p.timeSignature as TimeSignature).displayAs,
     };
   }
@@ -76,10 +68,7 @@ export function loadFreeConfig(): Partial<MetronomeConfig> | null {
   if (typeof p.targetReps === 'number' && Number.isFinite(p.targetReps)) {
     out.targetReps = p.targetReps;
   }
-  if (
-    Array.isArray(p.accentPattern) &&
-    p.accentPattern.every((x) => typeof x === 'boolean')
-  ) {
+  if (Array.isArray(p.accentPattern) && p.accentPattern.every((x) => typeof x === 'boolean')) {
     out.accentPattern = p.accentPattern as boolean[];
   }
 

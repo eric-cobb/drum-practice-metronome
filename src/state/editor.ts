@@ -108,9 +108,7 @@ function editCell(
   ex: Exercise,
   bar: number,
   pos: number,
-  op: (
-    ev: Exercise['pattern'][number][number],
-  ) => Exercise['pattern'][number][number],
+  op: (ev: Exercise['pattern'][number][number]) => Exercise['pattern'][number][number],
 ): Exercise {
   return {
     ...ex,
@@ -134,11 +132,7 @@ export const useEditorStore = create<EditorState>((set) => ({
 
   openNew: (id) => {
     const draft = blankSet(id);
-    set({
-      draft,
-      activeExerciseId: draft.exercises[0]?.id ?? null,
-      dirty: false,
-    });
+    set({ draft, activeExerciseId: draft.exercises[0]?.id ?? null, dirty: false });
   },
 
   close: () => set({ draft: null, activeExerciseId: null, dirty: false }),
@@ -151,8 +145,7 @@ export const useEditorStore = create<EditorState>((set) => ({
 
   setTitle: (title) => set((s) => patchDraft(s, (d) => ({ ...d, title }))),
   setSource: (source) => set((s) => patchDraft(s, (d) => ({ ...d, source }))),
-  setDefaultBpm: (bpm) =>
-    set((s) => patchDraft(s, (d) => ({ ...d, defaultBpm: bpm }))),
+  setDefaultBpm: (bpm) => set((s) => patchDraft(s, (d) => ({ ...d, defaultBpm: bpm }))),
   setDefaultTargetReps: (reps) =>
     set((s) => patchDraft(s, (d) => ({ ...d, defaultTargetReps: reps }))),
 
@@ -163,11 +156,7 @@ export const useEditorStore = create<EditorState>((set) => ({
       patchDraft(s, (d) => {
         const id = nextId('section', d.sections);
         const order = d.sections.reduce((m, x) => Math.max(m, x.order), 0) + 1;
-        const section: Section = {
-          id,
-          title: `Section ${d.sections.length + 1}`,
-          order,
-        };
+        const section: Section = { id, title: `Section ${d.sections.length + 1}`, order };
         return { ...d, sections: [...d.sections, section] };
       }),
     ),
@@ -176,9 +165,7 @@ export const useEditorStore = create<EditorState>((set) => ({
     set((s) =>
       patchDraft(s, (d) => ({
         ...d,
-        sections: d.sections.map((sec) =>
-          sec.id === id ? { ...sec, title } : sec,
-        ),
+        sections: d.sections.map((sec) => (sec.id === id ? { ...sec, title } : sec)),
       })),
     ),
 
@@ -231,14 +218,8 @@ export const useEditorStore = create<EditorState>((set) => ({
       if (!s.draft || s.draft.exercises.length <= 1) return {};
       const exercises = s.draft.exercises.filter((e) => e.id !== id);
       const activeExerciseId =
-        s.activeExerciseId === id
-          ? (exercises[0]?.id ?? null)
-          : s.activeExerciseId;
-      return {
-        draft: { ...s.draft, exercises },
-        activeExerciseId,
-        dirty: true,
-      };
+        s.activeExerciseId === id ? (exercises[0]?.id ?? null) : s.activeExerciseId;
+      return { draft: { ...s.draft, exercises }, activeExerciseId, dirty: true };
     }),
 
   reorderExercises: (orderedIds) =>
@@ -248,9 +229,7 @@ export const useEditorStore = create<EditorState>((set) => ({
         const exercises = orderedIds
           .map((id) => byId.get(id))
           .filter((x): x is NonNullable<typeof x> => x !== undefined);
-        return exercises.length === d.exercises.length
-          ? { ...d, exercises }
-          : d;
+        return exercises.length === d.exercises.length ? { ...d, exercises } : d;
       }),
     ),
 
@@ -296,9 +275,7 @@ export const useEditorStore = create<EditorState>((set) => ({
     ),
 
   cellStroke: (bar, pos) =>
-    set((s) =>
-      withActiveExercise(s, (ex) => editCell(ex, bar, pos, cycleStroke)),
-    ),
+    set((s) => withActiveExercise(s, (ex) => editCell(ex, bar, pos, cycleStroke))),
   cellVoice: (bar, pos, voice) =>
     set((s) =>
       withActiveExercise(s, (ex) =>
@@ -306,15 +283,9 @@ export const useEditorStore = create<EditorState>((set) => ({
       ),
     ),
   cellAccent: (bar, pos) =>
-    set((s) =>
-      withActiveExercise(s, (ex) => editCell(ex, bar, pos, toggleAccent)),
-    ),
+    set((s) => withActiveExercise(s, (ex) => editCell(ex, bar, pos, toggleAccent))),
   cellGhost: (bar, pos) =>
-    set((s) =>
-      withActiveExercise(s, (ex) => editCell(ex, bar, pos, toggleGhost)),
-    ),
+    set((s) => withActiveExercise(s, (ex) => editCell(ex, bar, pos, toggleGhost))),
   cellOrnament: (bar, pos) =>
-    set((s) =>
-      withActiveExercise(s, (ex) => editCell(ex, bar, pos, cycleOrnament)),
-    ),
+    set((s) => withActiveExercise(s, (ex) => editCell(ex, bar, pos, cycleOrnament))),
 }));

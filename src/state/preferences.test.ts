@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  DEFAULT_PREFERENCES,
-  MASTER_VOLUME_MAX,
-  parsePreferences,
-} from './preferences';
+import { DEFAULT_PREFERENCES, MASTER_VOLUME_MAX, parsePreferences } from './preferences';
 
 describe('parsePreferences', () => {
   it('returns defaults for missing or corrupt storage', () => {
@@ -32,8 +28,6 @@ describe('parsePreferences', () => {
   });
 
   it('rejects an unknown click sound', () => {
-    expect(parsePreferences('{"clickSound":"gong"}').clickSound).toBe(
-      'classic',
-    );
+    expect(parsePreferences('{"clickSound":"gong"}').clickSound).toBe('classic');
   });
 });
