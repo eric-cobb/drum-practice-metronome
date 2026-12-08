@@ -5,7 +5,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { ConfirmHost } from './components/ConfirmHost';
 import { isAppTempoChange, useExerciseStore } from './state/exercises';
 import { useSessionStore } from './state/sessions';
-import { useProgressStore } from './state/progress';
+import { migrateProgressMarks, useProgressStore } from './state/progress';
 import { useMetronomeStore } from './state/metronome';
 import { useModeStore } from './state/mode';
 import { loadFreeConfig, saveFreeConfig } from './state/freeConfig';
@@ -35,8 +35,16 @@ export default function App() {
     // degrade to the bundled sets rather than letting a rejection break startup.
     const setsReady = initSets()
       .then(() => {
-        const activeSetId = useExerciseStore.getState().activeSetId;
-        if (activeSetId) void loadProgressForSet(activeSetId);
+        const ex = useExerciseStore.getState();
+        if (ex.activeSetId) void loadProgressForSet(ex.activeSetId);
+        // One-time: record progress marks for progress saved before they
+        // existed, so it can be rebuilt from the session log (account sync).
+        void migrateProgressMarks(
+          ex.availableSets.flatMap((summary) => {
+            const set = ex.getSet(summary.id);
+            return set ? [{ id: set.id, defaultBpm: set.defaultBpm }] : [];
+          }),
+        ).catch((err) => console.error('Progress mark migration failed.', err));
         // initSets applies the active exercise's config even when starting in
         // Free mode; in Free mode, restore the persisted Free config over it.
         if (useModeStore.getState().mode !== 'exercise') {

@@ -184,6 +184,8 @@ export interface UserSet {
   id: string;
   importedAt: number;
   data: ExerciseSet;
+  /** Epoch ms of the last local change, for account sync. */
+  updatedAt?: number;
 }
 
 /** Per-set user state, persisted to localStorage as a Record keyed by setId so
@@ -199,7 +201,39 @@ export interface SetState {
    *  "last completed + 5" progression until the exercise is completed again
    *  (tempoProgression.ts). Optional: older saved states have none. */
   manualBpm?: Record<string, ManualBpm>;
+  /** Epoch ms of the last change to this set's state, for account sync. */
+  updatedAt?: number;
 }
+
+/** A progress event that isn't a session, kept so progress can be rebuilt
+ *  from the session log on any device (state/progress.ts):
+ *  - `complete`: "Mark as completed" on one exercise. Key
+ *    `complete:${setId}:${exerciseId}`; `bpm` is the highest marked tempo and
+ *    `at` the first time it was marked.
+ *  - `reset`: "Reset progress" on a set. Key `reset:${setId}`; sessions that
+ *    started at or before `at` no longer count. */
+export type ProgressMark =
+  | {
+      key: string;
+      type: 'complete';
+      setId: string;
+      exerciseId: string;
+      bpm: number;
+      at: number;
+    }
+  | { key: string; type: 'reset'; setId: string; at: number };
+
+/** One pending change for account sync. Keyed by `ref` (`${kind}:${key}`), so
+ *  repeated changes to the same record coalesce into one entry. */
+export interface OutboxEntry {
+  ref: string;
+  kind: SyncKind;
+  key: string;
+  op: 'put' | 'delete';
+  at: number;
+}
+
+export type SyncKind = 'session' | 'setState' | 'userSet' | 'progressMark';
 
 export interface ManualBpm {
   bpm: number;
@@ -280,6 +314,11 @@ export interface RampConfig {
  *  one rep was completed. `id` is assigned by Dexie on insert. */
 export interface Session {
   id?: number;
+  /** Stable identity across devices for account sync (sync/ids.ts), derived
+   *  from startTime, mode, set and exercise. Local `id`s differ per device. */
+  syncId?: string;
+  /** Epoch ms of the last local change (creation or a notes edit). */
+  updatedAt?: number;
   startTime: number; // unix ms
   endTime: number;
   durationSeconds: number;
