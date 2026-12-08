@@ -3,7 +3,7 @@ import { Analytics } from '@vercel/analytics/react';
 import { AppShell } from './components/AppShell/AppShell';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ConfirmHost } from './components/ConfirmHost';
-import { useExerciseStore } from './state/exercises';
+import { isAppTempoChange, useExerciseStore } from './state/exercises';
 import { useSessionStore } from './state/sessions';
 import { useProgressStore } from './state/progress';
 import { useMetronomeStore } from './state/metronome';
@@ -76,13 +76,36 @@ export default function App() {
 
     // Persist the live BPM into the active set's SetState as the user adjusts
     // it. Debounced via a 200ms tail so slider drags don't write on every event.
+    // A tempo the user sets by hand (not one the app applies itself) is also
+    // remembered for the current exercise, so it survives reloads until the
+    // exercise is next completed (tempoProgression.ts). The exercise id and
+    // time are captured at the change, not when the debounce fires.
     let debounce: number | null = null;
+    let pendingManual: { exerciseId: string; bpm: number; at: number } | null =
+      null;
     const unsubscribe = useMetronomeStore.subscribe((state, prev) => {
       if (state.bpm === prev.bpm) return;
       if (useModeStore.getState().mode !== 'exercise') return;
+      const appChange = isAppTempoChange();
+      const exerciseId = useExerciseStore.getState().currentExerciseId;
+      if (!appChange && exerciseId) {
+        pendingManual = { exerciseId, bpm: state.bpm, at: Date.now() };
+      }
       if (debounce !== null) window.clearTimeout(debounce);
       debounce = window.setTimeout(() => {
-        useExerciseStore.getState().syncActiveBpm(state.bpm);
+        const ex = useExerciseStore.getState();
+        // Re-check the mode: switching to Free applies the Free tempo while
+        // the mode still reads 'exercise', which shouldn't land in the set.
+        if (useModeStore.getState().mode === 'exercise')
+          ex.syncActiveBpm(state.bpm);
+        if (pendingManual) {
+          ex.recordManualBpm(
+            pendingManual.exerciseId,
+            pendingManual.bpm,
+            pendingManual.at,
+          );
+          pendingManual = null;
+        }
       }, 200);
     });
 

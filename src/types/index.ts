@@ -195,6 +195,16 @@ export interface SetState {
   currentBpm: number;
   /** Which sections in this set are collapsed in the selector. */
   sectionsCollapsed: Record<string, boolean>;
+  /** Tempos the user set by hand, per exercise id, with when. Wins over the
+   *  "last completed + 5" progression until the exercise is completed again
+   *  (tempoProgression.ts). Optional: older saved states have none. */
+  manualBpm?: Record<string, ManualBpm>;
+}
+
+export interface ManualBpm {
+  bpm: number;
+  /** Epoch ms of the change. */
+  at: number;
 }
 
 /** Per-exercise derived progress, stored in the `exerciseProgress` Dexie table

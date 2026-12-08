@@ -3,6 +3,7 @@ import type { Session } from '../types';
 import {
   lastCompletedSession,
   progressionBpm,
+  startingBpm,
   PROGRESSION_STEP_BPM,
 } from './tempoProgression';
 import { BPM_MAX } from './metronome';
@@ -64,5 +65,24 @@ describe('progressionBpm', () => {
   });
   it('is null without history', () => {
     expect(progressionBpm(null)).toBeNull();
+  });
+});
+
+describe('startingBpm', () => {
+  const done = s(1_000, { endBpm: 92 }); // endTime = 61_000
+
+  it('uses a manual tempo set after the last completion', () => {
+    expect(startingBpm(done, { bpm: 80, at: 70_000 })).toBe(80);
+  });
+  it('ignores a manual tempo from before the last completion', () => {
+    expect(startingBpm(done, { bpm: 80, at: 50_000 })).toBe(
+      92 + PROGRESSION_STEP_BPM,
+    );
+  });
+  it('uses a manual tempo when the exercise was never completed', () => {
+    expect(startingBpm(null, { bpm: 75, at: 1 })).toBe(75);
+  });
+  it('is null with neither', () => {
+    expect(startingBpm(null, undefined)).toBeNull();
   });
 });
