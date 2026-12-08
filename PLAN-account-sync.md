@@ -1,6 +1,6 @@
 # Plan: Google sign-in and account sync
 
-Status: phase 1 (local groundwork) in progress. Written 2026-12-08.
+Status: phase 1 done (PR 13); phase 2 (sign-in) in progress. Written 2026-12-08.
 
 ## Goal
 
@@ -51,7 +51,9 @@ aren't sessions: "Mark as completed" and "Reset progress". Syncing the progress
 rows directly would double-count totals when two devices merge. Instead:
 
 - Progress for a set is rebuilt from the merged session log.
-- Manual completions sync as small records `{ setId, exerciseId, bpm, at }`.
+- Manual completions sync as small records `{ setId, exerciseId, bpm, at }`,
+  one per exercise. The newer record wins a merge; marking an exercise again
+  folds in the earlier record's tempo unless there has been a reset since.
 - A reset syncs as `{ setId, resetAt }`; the rebuild ignores sessions before it.
   This is what reset does today, since later sessions re-accumulate.
 

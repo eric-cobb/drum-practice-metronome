@@ -5,6 +5,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { ConfirmHost } from './components/ConfirmHost';
 import { isAppTempoChange, useExerciseStore } from './state/exercises';
 import { useSessionStore } from './state/sessions';
+import { initAccount } from './state/account';
 import { migrateProgressMarks, useProgressStore } from './state/progress';
 import { useMetronomeStore } from './state/metronome';
 import { useModeStore } from './state/mode';
@@ -56,6 +57,7 @@ export default function App() {
         console.error('Set loading failed; using bundled only.', err),
       );
     initTransport();
+    initAccount();
     initTracking();
     initSessionRecorder();
     const sessionsReady = loadSessions().catch((err) =>

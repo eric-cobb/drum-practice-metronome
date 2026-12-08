@@ -34,6 +34,8 @@ import { isWakeLockSupported } from '../../hooks/useWakeLock';
 import { Button, Toggle, Stepper, cn } from '../ui';
 import { Section, Row } from '../Settings/SettingsRow';
 import { MidiSection } from '../Settings/MidiSection';
+import { AccountSection } from '../Settings/AccountSection';
+import { useAccountStore } from '../../state/account';
 import { FEEDBACK_URL } from '../../feedback';
 
 const THEMES: { value: Theme; label: string }[] = [
@@ -100,6 +102,7 @@ function Hairline() {
 }
 
 export function SettingsView() {
+  const accountsShown = useAccountStore((s) => s.status !== 'unavailable');
   const countInEnabled = useExerciseStore((s) => s.countInEnabled);
   const setCountInEnabled = useExerciseStore((s) => s.setCountInEnabled);
   const countInBars = useExerciseStore((s) => s.countInBars);
@@ -175,6 +178,13 @@ export function SettingsView() {
           Appearance, sound, practice defaults, and local storage.
         </p>
       </div>
+
+      {accountsShown && (
+        <>
+          <AccountSection />
+          <Hairline />
+        </>
+      )}
 
       <Section title="Appearance">
         <Row label="Theme">
