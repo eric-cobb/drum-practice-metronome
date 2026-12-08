@@ -67,14 +67,14 @@ export function LibraryCard({
       aria-label={`Exercise ${exercise.number}: ${exercise.name} — ${statusText(state, progress)}`}
       style={style}
       className={cn(
-        'surface-tile relative flex flex-col gap-2 overflow-hidden rounded-[14px] p-4 text-left',
+        'surface-tile relative flex flex-col gap-2 overflow-hidden rounded-[16px] p-4 text-left',
         'transition duration-[120ms] hover:brightness-110',
         'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-transparent',
       )}
     >
       {s.tint && (
         <span
-          className="pointer-events-none absolute inset-0 rounded-[14px]"
+          className="pointer-events-none absolute inset-0 rounded-[16px]"
           style={{ background: s.tint }}
           aria-hidden
         />
@@ -91,7 +91,7 @@ export function LibraryCard({
         )}
       </div>
 
-      <div className="relative rounded-[8px] bg-fg/[0.02]">
+      <div className="paper relative rounded-[8px] px-1 py-0.5">
         <NotationPreview exercise={exercise} />
       </div>
 

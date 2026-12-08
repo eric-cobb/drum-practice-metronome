@@ -30,14 +30,14 @@ export function ConfigPill({
       disabled={disabled}
       style={style}
       className={cn(
-        'surface-deep flex h-[52px] w-32 flex-col items-start justify-center gap-0.5 rounded-[11px] px-3 text-left',
+        'surface-deep flex h-[52px] w-[7.25rem] flex-col items-start justify-center gap-0.5 rounded-[8px] px-3 text-left',
         'transition duration-[120ms] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
         disabled ? 'cursor-default opacity-70' : 'hover:brightness-110',
         className,
       )}
       {...rest}
     >
-      <span className="text-[9px] font-medium uppercase tracking-[0.1em] text-fg-tertiary">
+      <span className="text-xs font-medium text-fg-tertiary">
         {label}
       </span>
       <span className="flex w-full items-center justify-between gap-1">

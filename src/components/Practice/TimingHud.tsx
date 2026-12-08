@@ -63,7 +63,7 @@ function Readout({
         align === 'end' && 'items-end text-right',
       )}
     >
-      <span className="text-[10px] font-medium uppercase tracking-[0.08em] text-fg-tertiary">{label}</span>
+      <span className="text-xs font-medium text-fg-tertiary">{label}</span>
       <span className="text-2xl font-medium tabular-nums text-fg">{value}</span>
       {hint !== undefined && <span className="h-3 text-[11px] text-fg-tertiary">{hint}</span>}
     </div>
@@ -80,7 +80,7 @@ function Strip({ recent }: { recent: { offsetMs: number; verdict: string }[] }) 
   const pct = (ms: number) => 50 + (Math.max(-RANGE_MS, Math.min(RANGE_MS, ms)) / RANGE_MS) * 50;
   return (
     <div className="flex flex-col gap-1">
-      <div className="relative h-7 overflow-hidden rounded-md bg-fg/5" role="presentation">
+      <div className="relative h-7 overflow-hidden rounded-[8px] bg-fg/5" role="presentation">
         {/* ±25 ms and ±10 ms zones */}
         <div
           className="absolute inset-y-0 bg-[color:var(--hit-good)] opacity-10"

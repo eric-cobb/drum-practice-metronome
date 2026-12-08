@@ -78,7 +78,7 @@ export function SchemaReferenceModal({ onClose }: { onClose: () => void }) {
           </p>
         </div>
 
-        <div className="surface-deep flex flex-col gap-3 rounded-[12px] p-4">
+        <div className="surface-deep flex flex-col gap-3 rounded-[8px] p-4">
           <Node
             label="The set"
             nested={
@@ -134,7 +134,7 @@ export function SchemaReferenceModal({ onClose }: { onClose: () => void }) {
             Full JSON example
           </button>
           {showJson && (
-            <pre className="surface-deep mt-3 overflow-auto rounded-[10px] p-3 text-[11px] leading-snug text-fg-secondary">
+            <pre className="surface-deep mt-3 overflow-auto rounded-[8px] p-3 text-[11px] leading-snug text-fg-secondary">
               {SCHEMA_EXAMPLE}
             </pre>
           )}
@@ -148,7 +148,7 @@ export function SchemaReferenceModal({ onClose }: { onClose: () => void }) {
           <button
             type="button"
             onClick={onClose}
-            className="surface-deep h-9 rounded-[10px] px-4 text-sm font-medium text-fg hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="surface-deep h-9 rounded-[8px] px-4 text-sm font-medium text-fg hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             Close
           </button>

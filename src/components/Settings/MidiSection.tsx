@@ -67,7 +67,7 @@ function Connected() {
             value={inputId}
             onChange={(e) => selectInput(e.target.value)}
             aria-label="MIDI input"
-            className="surface-deep h-8 max-w-[220px] rounded-lg px-2 text-xs text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="surface-deep h-8 max-w-[220px] rounded-[8px] px-2 text-xs text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <option value="all">All inputs</option>
             {inputs.map((i) => (

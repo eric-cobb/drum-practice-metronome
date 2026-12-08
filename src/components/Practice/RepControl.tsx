@@ -42,7 +42,7 @@ function RepPopoverBody({ showBarsPerRep }: { showBarsPerRep: boolean }) {
 }
 
 interface RepControlProps {
-  variant?: 'free' | 'exercise';
+  variant?: 'free' | 'exercise' | 'compact';
   placement?: 'top' | 'bottom';
   align?: 'start' | 'center' | 'end';
 }
@@ -57,7 +57,8 @@ export function RepControl({
   const isPlaying = useMetronomeStore((s) => s.isPlaying);
   const currentRep = useMetronomeStore((s) => s.currentRep);
   const targetReps = useMetronomeStore((s) => s.targetReps);
-  const size = variant === 'free' ? 'text-[56px]' : 'text-[48px]';
+  const compact = variant === 'compact';
+  const size = compact ? 'text-[27px]' : variant === 'free' ? 'text-[56px]' : 'text-[48px]';
 
   const value = (
     <>
@@ -67,13 +68,10 @@ export function RepControl({
   );
 
   return (
-    <div data-tour="reps" className="flex flex-col items-center gap-1">
-      <span className="text-[10px] font-medium uppercase tracking-[0.1em] text-fg-tertiary">
-        Reps
-      </span>
+    <div data-tour="reps" className={cn('flex flex-col items-center', compact ? 'gap-0.5' : 'gap-1')}>
       {isPlaying ? (
         <div
-          className={cn('font-medium leading-none tabular-nums text-fg', size)}
+          className={cn('whitespace-nowrap font-medium leading-none tabular-nums text-fg', size)}
           role="status"
           aria-live="polite"
           aria-label={`Rep ${currentRep} of ${targetReps}`}
@@ -93,7 +91,7 @@ export function RepControl({
               onClick={toggle}
               aria-label="Rep counter settings"
               className={cn(
-                'rounded-[10px] px-2 font-medium leading-none tabular-nums text-fg',
+                'whitespace-nowrap rounded-[8px] px-2 font-medium leading-none tabular-nums text-fg',
                 'hover:text-[color:var(--color-accent-text)] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
                 size,
               )}
@@ -105,6 +103,7 @@ export function RepControl({
           {() => <RepPopoverBody showBarsPerRep={variant === 'free'} />}
         </Popover>
       )}
+      <span className={cn('text-fg-tertiary', compact ? 'text-[0.6rem]' : 'text-xs')}>reps</span>
     </div>
   );
 }

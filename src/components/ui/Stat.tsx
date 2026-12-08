@@ -19,8 +19,8 @@ interface StatProps {
  *  a slot — concrete sparkline components arrive in Stage 6. */
 export function Stat({ label, value, context, visual, className }: StatProps) {
   return (
-    <Card className={cn('flex h-[120px] w-[180px] flex-col justify-between p-4', className)}>
-      <span className="text-[10px] font-medium uppercase tracking-[0.08em] text-fg-tertiary">
+    <Card className={cn('flex h-[120px] min-w-0 flex-col justify-between p-4', className)}>
+      <span className="text-xs font-medium text-fg-tertiary">
         {label}
       </span>
       {/* Value gets its own full-width, non-wrapping line so multi-token values

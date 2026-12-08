@@ -26,7 +26,7 @@ export function SubdivisionPill() {
     >
       {() => (
         <fieldset className="flex w-64 flex-col gap-2">
-          <legend className="mb-1 text-[10px] font-medium uppercase tracking-[0.1em] text-fg-tertiary">
+          <legend className="mb-1 text-xs font-medium text-fg-tertiary">
             Subdivision
           </legend>
           <div className="flex flex-wrap gap-2">
@@ -41,7 +41,7 @@ export function SubdivisionPill() {
                   className={cn(
                     'h-9 rounded-[8px] px-3 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
                     selected
-                      ? 'bg-accent-gradient text-white'
+                      ? 'bg-accent-gradient-strong text-white'
                       : 'surface-deep text-fg-secondary hover:brightness-110',
                   )}
                 >

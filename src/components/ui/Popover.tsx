@@ -124,7 +124,7 @@ export function Popover({
             className={cn(
               // Own composite layer + top-of-root z so it sits above the play
               // button's per-beat GPU layers.
-              'popover-in surface-popover z-[1000] rounded-2xl p-4 will-change-transform',
+              'popover-in surface-popover z-[1000] rounded-[16px] p-4 will-change-transform',
               widthClass,
             )}
           >

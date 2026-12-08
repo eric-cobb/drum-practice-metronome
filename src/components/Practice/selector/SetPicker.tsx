@@ -80,23 +80,23 @@ export function SetPicker({
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label="Switch exercise set"
-        className="surface-deep flex h-11 w-full items-center justify-between gap-3 rounded-[10px] px-3 text-left hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="surface-deep flex h-11 w-full items-center justify-between gap-3 rounded-[8px] px-3 text-left hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
-        <span className="flex items-center gap-1.5">
-          <span className="text-sm font-medium text-fg">{active.title}</span>
+        <span className="flex min-w-0 items-center gap-1.5">
+          <span className="truncate text-sm font-medium text-fg">{active.title}</span>
           {active.origin === 'user-imported' && <span className={userBadge}>User</span>}
           <ChevronDown size={14} strokeWidth={1.5} className="text-fg-tertiary" aria-hidden />
         </span>
-        <span className="text-xs tabular-nums text-fg-tertiary">
+        <span className="shrink-0 whitespace-nowrap text-xs tabular-nums text-fg-tertiary">
           {completionBySet[activeSetId] ?? 0} of {active.exerciseCount} complete
         </span>
       </button>
 
       {open && (
-        <div className="surface-popover absolute inset-x-0 top-full z-30 mt-1 flex flex-col gap-2 rounded-[12px] p-2">
+        <div className="surface-popover absolute inset-x-0 top-full z-30 mt-1 flex flex-col gap-2 rounded-[8px] p-2">
           {bundled.length > 0 && (
             <div className="flex flex-col gap-0.5">
-              <div className="px-2 pb-0.5 text-[10px] font-medium uppercase tracking-[0.08em] text-fg-tertiary">
+              <div className="px-2 pb-0.5 text-xs font-medium text-fg-tertiary">
                 Bundled
               </div>
               {bundled.map((s) => (
@@ -114,7 +114,7 @@ export function SetPicker({
             </div>
           )}
           <div className="flex flex-col gap-0.5">
-            <div className="px-2 pb-0.5 text-[10px] font-medium uppercase tracking-[0.08em] text-fg-tertiary">
+            <div className="px-2 pb-0.5 text-xs font-medium text-fg-tertiary">
               Your sets
             </div>
             {user.length > 0 ? (

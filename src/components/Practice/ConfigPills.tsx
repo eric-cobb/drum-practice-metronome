@@ -19,7 +19,7 @@ export function ConfigPills() {
       data-tour="config-pills"
       inert={isPlaying}
       className={cn(
-        'flex min-h-[84px] flex-wrap items-center justify-center gap-3 px-4 py-3 transition-opacity duration-200',
+        'flex min-h-[84px] flex-wrap items-center justify-center gap-2 px-3 py-3 transition-opacity duration-200',
         isPlaying ? 'opacity-40' : 'opacity-100',
       )}
     >

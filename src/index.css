@@ -24,8 +24,10 @@
 /* Theme-invariant semantic colors → Tailwind utilities (text-accent, etc.).
    These read on both light and dark surfaces (used for fills, borders, icons). */
 @theme {
-  --color-accent: #8b5cf6;
-  --color-accent-cyan: #06b6d4;
+  /* Studio: one violet accent, no second hue. accent-cyan is kept as an alias
+     so older call sites (the play button's second sonar ring) stay on-brand. */
+  --color-accent: #7b6af5;
+  --color-accent-cyan: #7b6af5;
   --color-gold: #fbbf24;
   --color-danger: #a33d2d;
 }
@@ -43,6 +45,8 @@
   /* Active sidebar/bottom-nav destination text+icon. Deeper purple in light
      mode (the light-purple accent-text would wash out on a light surface). */
   --color-nav-active: var(--nav-active);
+  /* The selected segment of a segmented control, raised off its track. */
+  --color-surface-raised: var(--seg-raised);
   /* Accent/gold/danger used as TEXT must darken in light mode for contrast —
      the dark-mode values (#C4B5FD, #FBBF24, #E58A7A) are too light on white. */
   --color-accent-text: var(--accent-text);
@@ -55,88 +59,99 @@
    the no-class state must be light. */
 :root {
   /* Canvas + surfaces (light) */
-  --canvas: radial-gradient(ellipse 65% 65% at 50% 40%, #fafafd 0%, #f0f1f8 100%);
-  --surface-card: linear-gradient(180deg, #ffffff 0%, #f8f8fb 100%);
-  --surface-elevated: linear-gradient(180deg, #ffffff 0%, #fafafc 100%);
-  --surface-tile: linear-gradient(180deg, #ffffff 0%, #f4f5fa 100%);
-  --surface-deep: linear-gradient(180deg, #ffffff 0%, #f2f3f9 100%);
+  /* Studio (flat): one canvas color, white surfaces, a faint fill for
+     controls. Depth comes from hairlines and spacing, not gradients. */
+  --canvas: #f5f5f7;
+  --surface-card: #ffffff;
+  --surface-elevated: #ffffff;
+  --surface-tile: #ffffff;
+  --surface-deep: #ececf0;
 
   /* Accent gradients are theme-invariant (read well on both backgrounds). */
-  --accent-gradient: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%);
-  --accent-gradient-soft: linear-gradient(
-    135deg,
-    rgba(124, 58, 237, 0.18) 0%,
-    rgba(6, 182, 212, 0.18) 100%
-  );
+  /* The "gradients" are now solid fills. The names stay so every existing
+     bg-accent-gradient utility picks up the single accent. */
+  --accent-gradient: linear-gradient(#7b6af5, #7b6af5);
+  /* Deeper ends of the same hues, for surfaces that carry white text: the
+     cyan end of --accent-gradient is only 2.4:1 against white. */
+  --accent-gradient-strong: linear-gradient(#6553e0, #6553e0);
+  --accent-gradient-soft: linear-gradient(rgba(123, 106, 245, 0.14), rgba(123, 106, 245, 0.14));
 
   /* Text (light) */
   --fg: #0f1018;
   --fg-secondary: #374151;
-  --fg-tertiary: #6b7280;
-  --fg-muted: #9ca3af;
+  --fg-tertiary: #5b6271;
+  /* Muted is for helper text, so it still has to read: ≥4.5:1 on white cards. */
+  --fg-muted: #666c79;
 
   /* Lines / borders (light) */
   --border-subtle: rgba(0, 0, 0, 0.06);
-  --border-visible: rgba(0, 0, 0, 0.1);
-  --border-accent: rgba(0, 0, 0, 0.14);
+  --border-visible: rgba(0, 0, 0, 0.08);
+  --border-accent: rgba(0, 0, 0, 0.12);
 
   /* Shadows are deeper in light mode — more contrast available (DESIGN-v2 §3). */
-  --shadow-card: 0 2px 4px rgba(0, 0, 0, 0.08), 0 8px 24px rgba(0, 0, 0, 0.06);
-  --shadow-tile: 0 1.5px 3px rgba(0, 0, 0, 0.07), 0 6px 16px rgba(0, 0, 0, 0.05);
+  /* In-flow surfaces are flat; only floating layers (popovers) cast a shadow. */
+  --shadow-card: none;
+  --shadow-tile: none;
   --shadow-popover: 0 6px 12px rgba(0, 0, 0, 0.12), 0 16px 48px rgba(0, 0, 0, 0.1);
 
   /* Inner top-highlight strokes (light uses bright white per DESIGN-v2 §3). */
-  --highlight: rgba(255, 255, 255, 0.8);
-  --highlight-tile: rgba(255, 255, 255, 0.85);
-  --highlight-popover: rgba(255, 255, 255, 0.9);
+  --highlight: transparent;
+  --highlight-tile: transparent;
+  --highlight-popover: transparent;
 
   /* App shell nav (light) */
   --sidebar-bg: #ffffff;
   --sidebar-border: rgba(0, 0, 0, 0.08);
-  --nav-active: #7c3aed;
+  --nav-active: #5b49d6;
 
   /* Exercise-selector pointer arrow fill = top of the elevated surface (light). */
   --popover-arrow-bg: #ffffff;
+  /* Bottom of the canvas, for the phone transport bar's scroll fade. */
+  --transport-fade: #f5f5f7;
+  --seg-raised: #ffffff;
 
   /* Accent/gold/danger text — darkened for contrast on light surfaces. */
-  --accent-text: #7c3aed;
+  --accent-text: #5b49d6;
   --gold-text: #b45309;
   --danger-text: #b42318;
 }
 
 .dark {
-  --canvas: radial-gradient(ellipse 65% 65% at 50% 40%, #15131f 0%, #08090f 100%);
-  --surface-card: linear-gradient(180deg, #1a1b26 0%, #10111a 100%);
-  --surface-elevated: linear-gradient(180deg, #22232f 0%, #15161f 100%);
-  --surface-tile: linear-gradient(180deg, #232432 0%, #171823 100%);
-  --surface-deep: linear-gradient(180deg, #1f2030 0%, #13141c 100%);
+  --canvas: #0f1014;
+  --surface-card: #15161b;
+  --surface-elevated: #17181e;
+  --surface-tile: #191a20;
+  --surface-deep: #1d1e25;
 
   --fg: #ffffff;
   --fg-secondary: #cbd5e1;
-  --fg-tertiary: #94a3b8;
-  --fg-muted: #6b7280;
+  --fg-tertiary: #a7b2c4;
+  /* ≥5:1 on every dark surface (was #6b7280 at 3.9:1). */
+  --fg-muted: #8b93a3;
 
-  --border-subtle: #1f2030;
-  --border-visible: #2d2e3d;
-  --border-accent: #374151;
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-visible: rgba(255, 255, 255, 0.08);
+  --border-accent: rgba(255, 255, 255, 0.13);
 
-  --shadow-card: 0 2px 4px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.35);
-  --shadow-tile: 0 1.5px 3px rgba(0, 0, 0, 0.45), 0 6px 16px rgba(0, 0, 0, 0.3);
+  --shadow-card: none;
+  --shadow-tile: none;
   --shadow-popover: 0 6px 12px rgba(0, 0, 0, 0.6), 0 16px 48px rgba(0, 0, 0, 0.5);
 
-  --highlight: rgba(255, 255, 255, 0.06);
-  --highlight-tile: rgba(255, 255, 255, 0.08);
-  --highlight-popover: rgba(255, 255, 255, 0.1);
+  --highlight: transparent;
+  --highlight-tile: transparent;
+  --highlight-popover: transparent;
 
   /* App shell nav (dark) */
-  --sidebar-bg: #0a0b11;
-  --sidebar-border: #1a1b26;
-  --nav-active: #c4b5fd;
+  --sidebar-bg: #0b0c0f;
+  --sidebar-border: rgba(255, 255, 255, 0.06);
+  --nav-active: #b3a8ff;
 
-  --popover-arrow-bg: #22232f;
+  --popover-arrow-bg: #17181e;
+  --transport-fade: #0f1014;
+  --seg-raised: #2b2c35;
 
   /* The original dark-mode accent/gold/danger text values (DESIGN-v2 §2). */
-  --accent-text: #c4b5fd;
+  --accent-text: #b3a8ff;
   --gold-text: #fbbf24;
   --danger-text: #e58a7a;
 }
@@ -150,6 +165,9 @@
 /* Accent-gradient helpers (the gradient isn't a Tailwind color utility). */
 .bg-accent-gradient {
   background-image: var(--accent-gradient);
+}
+.bg-accent-gradient-strong {
+  background-image: var(--accent-gradient-strong);
 }
 .bg-accent-gradient-soft {
   background-image: var(--accent-gradient-soft);
@@ -235,12 +253,15 @@
    click target.
    -------------------------------------------------------------------------- */
 .play-button-v2 {
-  background: var(--accent-gradient);
+  /* Studio: a solid accent face with a soft halo ring (scaled to the button
+     via --play-ring). No gradient, bloom, or drop shadow. */
+  background: var(--color-accent);
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 0 0 var(--play-ring, 8px) rgba(123, 106, 245, 0.16);
   position: relative;
-  transition: filter 120ms ease-out;
+  transition:
+    filter 120ms ease-out,
+    box-shadow 160ms ease-out;
 }
 .play-button-v2:hover {
   filter: brightness(1.1);
@@ -261,6 +282,7 @@
 }
 /* Inner ring, offset toward the top edge to suggest top lighting. */
 .play-button-v2::after {
+  display: none;
   content: '';
   position: absolute;
   inset: 1.5px;
@@ -268,6 +290,10 @@
   border: 0.5px solid rgba(255, 255, 255, 0.25);
   border-bottom-color: transparent;
   pointer-events: none;
+}
+.play-bloom-outer,
+.play-bloom-inner {
+  display: none;
 }
 .play-bloom-outer {
   position: absolute;
@@ -340,12 +366,14 @@
   }
 }
 
-/* System sans for the whole app — no web fonts, no monospace (DESIGN §Typography).
-   Tabular numerals are applied per-element via Tailwind's `tabular-nums`. */
+/* Geist (bundled via @fontsource-variable/geist, so it works offline) for the
+   whole app. Tabular figures are switched on per element with Tailwind's
+   `tabular-nums`, so big numbers don't shift width as they change. */
 body {
   font-family:
-    -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui,
+    'Geist Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui,
     sans-serif;
+  letter-spacing: -0.005em;
 }
 
 /* Global type scale. Tailwind's text/spacing utilities are rem-based, so nudging
@@ -456,6 +484,35 @@ body,
   fill: var(--notation-active-text) !important;
   stroke: none !important;
   font-weight: 700;
+}
+
+/* Paper — the Studio sheet-music surface. Notation always sits on warm paper,
+   in both themes, so it's the clearest thing on screen. It re-scopes the
+   notation tokens to their on-paper (light) values. */
+.paper {
+  background: #f6f3ec;
+  color: #25232b;
+  --notation-ink: #25232b;
+  --notation-active: #6553e0;
+  --notation-active-soft: #8b7bff;
+  --notation-band-opacity: 0.2;
+  --notation-active-text: #2e2380;
+  --stick-r: #2563eb;
+  --stick-l: #c2410c;
+  --downbeat-flash: rgba(101, 83, 224, 0.4);
+  --hit-tight: #15803d;
+  --hit-good: #b45309;
+  --hit-off: #dc2626;
+  --fg-secondary: #4a4752;
+}
+.paper {
+  /* A faint edge so the sheet separates from the light page; dark mode
+     doesn't need it. */
+  box-shadow: 0 0 0 1px rgba(37, 35, 43, 0.07);
+}
+.dark .paper {
+  background: #f4f1ea;
+  box-shadow: none;
 }
 
 /* R/L sticking colors (Settings → Display). Toggled by a class on <html>. */

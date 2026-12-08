@@ -56,7 +56,7 @@ const SHORTCUTS: { keys: string[]; action: string }[] = [
 /** A single key-cap. */
 function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="surface-deep inline-flex min-w-[22px] items-center justify-center rounded-[5px] px-1.5 py-0.5 text-[10px] font-medium leading-none text-fg-secondary">
+    <kbd className="surface-deep inline-flex min-w-[22px] items-center justify-center rounded-[8px] px-1.5 py-0.5 text-[10px] font-medium leading-none text-fg-secondary">
       {children}
     </kbd>
   );
@@ -160,17 +160,17 @@ export function SettingsView() {
   };
 
   return (
-    <div className="mx-auto max-w-[520px] px-8 py-7">
+    <div className="mx-auto max-w-[720px] px-4 pb-10 pt-4 sm:px-8 sm:pt-8">
       <div className="mb-6 flex flex-col gap-1">
-        <h1 className="text-xl font-medium text-fg">Settings</h1>
-        <p className="text-xs text-fg-secondary">
+        <h1 className="text-[1.3rem] font-semibold leading-tight tracking-[-0.02em] text-fg sm:text-[1.55rem]">Settings</h1>
+        <p className="mt-1 text-sm text-fg-secondary">
           Appearance, sound, practice defaults, and local storage.
         </p>
       </div>
 
       <Section title="Appearance">
         <Row label="Theme">
-          <div role="radiogroup" aria-label="Theme" className="surface-deep inline-flex rounded-lg p-0.5">
+          <div role="radiogroup" aria-label="Theme" className="surface-deep inline-flex rounded-[8px] p-0.5">
             {THEMES.map(({ value, label }) => (
               <button
                 key={value}
@@ -179,8 +179,8 @@ export function SettingsView() {
                 aria-checked={theme === value}
                 onClick={() => setTheme(value)}
                 className={cn(
-                  'h-7 rounded-md px-3 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
-                  theme === value ? 'surface-card text-fg' : 'text-fg-tertiary hover:text-fg-secondary',
+                  'h-7 rounded-[8px] px-3 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
+                  theme === value ? 'bg-surface-raised text-fg shadow-[0_1px_2px_rgba(0,0,0,0.12)]' : 'text-fg-tertiary hover:text-fg-secondary',
                 )}
               >
                 {label}
@@ -228,7 +228,7 @@ export function SettingsView() {
             <div
               role="radiogroup"
               aria-label="Click sound"
-              className="surface-deep flex flex-wrap rounded-lg p-0.5"
+              className="surface-deep flex flex-wrap rounded-[8px] p-0.5"
             >
               {CLICK_SOUNDS.map(({ value, label }) => (
                 <button
@@ -241,9 +241,9 @@ export function SettingsView() {
                     previewClickSound();
                   }}
                   className={cn(
-                    'h-7 flex-1 rounded-md px-2 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
+                    'h-7 flex-1 rounded-[8px] px-2 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
                     prefs.clickSound === value
-                      ? 'surface-card text-fg'
+                      ? 'bg-surface-raised text-fg shadow-[0_1px_2px_rgba(0,0,0,0.12)]'
                       : 'text-fg-tertiary hover:text-fg-secondary',
                   )}
                 >
@@ -415,7 +415,7 @@ export function SettingsView() {
             href={FEEDBACK_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="surface-deep inline-flex h-8 items-center gap-2 rounded-[10px] px-3 text-xs font-medium text-fg transition duration-[120ms] hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+            className="surface-deep inline-flex h-8 items-center gap-2 rounded-[8px] px-3 text-xs font-medium text-fg transition duration-[120ms] hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
           >
             <MessageSquare size={14} strokeWidth={1.5} aria-hidden />
             Open form

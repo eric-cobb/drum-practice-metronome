@@ -20,7 +20,7 @@ export function NotationLivePreview({ exercise }: { exercise: Exercise }) {
   }, [exercise]);
 
   return (
-    <div className="notation-preview overflow-x-auto rounded-[10px]">
+    <div className="notation-preview paper overflow-x-auto rounded-[8px]">
       <div ref={ref} style={{ width: RENDER_WIDTH }} aria-hidden />
     </div>
   );

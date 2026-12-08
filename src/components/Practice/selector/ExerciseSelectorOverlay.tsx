@@ -87,7 +87,7 @@ export function ExerciseSelectorOverlay({ anchorRef, onClose }: OverlayProps) {
             role="dialog"
             aria-modal="true"
             aria-label="Exercise selector"
-            className="popover-in surface-popover overflow-y-auto rounded-2xl p-4"
+            className="popover-in surface-popover overflow-y-auto rounded-[16px] p-4"
             style={{ maxHeight: pos.maxHeight }}
           >
             <SelectorBody close={onClose} />

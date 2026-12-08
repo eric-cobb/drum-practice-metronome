@@ -34,12 +34,12 @@ export function BottomNav() {
           >
             {active && (
               <span
-                className="bg-accent-gradient absolute inset-x-0 top-0 h-[3px]"
+                className="bg-accent-gradient absolute inset-x-6 top-0 h-[2px] rounded-full"
                 aria-hidden
               />
             )}
             <Icon size={20} strokeWidth={1.5} aria-hidden />
-            <span className="text-[9px] font-medium tracking-[0.02em]">{label}</span>
+            <span className="text-[0.55rem] font-medium">{label}</span>
           </button>
         );
       })}

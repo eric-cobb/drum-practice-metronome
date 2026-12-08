@@ -13,7 +13,7 @@ export function AccentEditor() {
 
   return (
     <Card surface="card" className="flex flex-col gap-3 p-4">
-      <span className="text-[10px] font-medium uppercase tracking-[0.1em] text-fg-tertiary">
+      <span className="text-xs font-medium text-fg-tertiary">
         Accents
       </span>
       <div className="flex flex-wrap gap-2">
@@ -29,7 +29,7 @@ export function AccentEditor() {
               className={cn(
                 'h-9 w-9 rounded-[8px] text-sm font-medium tabular-nums transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
                 accented
-                  ? 'bg-accent-gradient text-white'
+                  ? 'bg-accent-gradient-strong text-white'
                   : 'surface-deep text-fg-secondary hover:brightness-110',
               )}
             >

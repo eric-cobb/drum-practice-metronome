@@ -21,10 +21,13 @@ export function TimingProgress({ sessions, now }: { sessions: Session[]; now: nu
   const [picked, setPicked] = useState<string | null>(null);
   if (items.length === 0) return null;
 
-  const key = picked && items.some((i) => i.key === picked) ? picked : items[0].key;
+  // Default to the most recent item that has a trend to show (2+ sessions);
+  // a lone dot is a poor first impression. Items are sorted newest first.
+  const fallback = (items.find((i) => i.sessions >= 2) ?? items[0]).key;
+  const key = picked && items.some((i) => i.key === picked) ? picked : fallback;
   return (
     <section className="flex flex-col gap-3" aria-label="Timing progress">
-      <h2 className="text-[13px] font-medium text-fg">Timing progress</h2>
+      <h2 className="text-sm font-semibold text-fg">Timing progress</h2>
       <WeeklyCard report={report} now={now} />
       <ItemTrend sessions={sessions} items={items} itemKey={key} onPick={setPicked} now={now} />
     </section>
@@ -36,7 +39,7 @@ function WeeklyCard({ report, now }: { report: ReturnType<typeof weeklyReport>; 
   return (
     <Card surface="card" className="flex flex-col gap-4 p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="text-[10px] font-medium uppercase tracking-[0.08em] text-fg-tertiary">
+        <span className="text-xs font-medium text-fg-tertiary">
           This week vs. the 4 weeks before
         </span>
         <span className="text-xs tabular-nums text-fg-secondary">
@@ -147,7 +150,7 @@ function ItemTrend({
           value={itemKey}
           onChange={(e) => onPick(e.target.value)}
           aria-label="Exercise to chart"
-          className="surface-deep h-8 max-w-full rounded-lg px-2 text-xs text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="surface-deep h-8 max-w-full rounded-[8px] px-2 text-xs text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           {items.map((i) => (
             <option key={i.key} value={i.key}>
@@ -177,7 +180,7 @@ function ItemTrend({
         <summary className="cursor-pointer text-fg-tertiary">Show as table</summary>
         <table className="mt-2 w-full tabular-nums">
           <thead>
-            <tr className="text-left text-[10px] uppercase tracking-[0.06em] text-fg-tertiary">
+            <tr className="text-left text-xs text-fg-tertiary">
               <th className="py-1 font-medium">Date</th>
               <th className="font-medium">BPM</th>
               <th className="font-medium">Pocket</th>

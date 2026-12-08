@@ -16,7 +16,7 @@ import type { ExerciseSetSummary } from '../../types';
 import { cn } from '../ui';
 
 const iconBtn =
-  'rounded-md p-1.5 text-fg-tertiary hover:bg-fg/5 hover:text-fg focus:outline-none ' +
+  'rounded-[8px] p-1.5 text-fg-tertiary hover:bg-fg/5 hover:text-fg focus:outline-none ' +
   'focus-visible:ring-2 focus-visible:ring-accent';
 
 /** Set management, living in the Library so it's all in one place. Lists every
@@ -90,7 +90,7 @@ export function ManageSets() {
   const Chevron = open ? ChevronDown : ChevronRight;
 
   return (
-    <div className="surface-card rounded-[12px] px-4 py-3" data-tour="manage-sets">
+    <div className="surface-card rounded-[8px] px-4 py-3" data-tour="manage-sets">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -113,7 +113,7 @@ export function ManageSets() {
                 <span className="flex-1 truncate text-sm text-fg">{s.title}</span>
                 <span
                   className={cn(
-                    'rounded px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide',
+                    'rounded px-1.5 py-0.5 text-xs font-medium ',
                     bundled
                       ? 'bg-fg/10 text-fg-tertiary'
                       : 'bg-accent/15 text-accent-text',

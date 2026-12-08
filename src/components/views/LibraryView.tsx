@@ -92,11 +92,11 @@ export function LibraryView() {
   if (isEditing) return <EditorSurface />;
 
   return (
-    <div className="mx-auto max-w-[1000px] px-8 py-7">
+    <div className="mx-auto max-w-[1080px] px-4 pb-10 pt-4 sm:px-8 sm:pt-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h1 className="text-xl font-medium text-fg">Library</h1>
-          <p className="text-xs text-fg-secondary">
+          <h1 className="text-[1.3rem] font-semibold leading-tight tracking-[-0.02em] text-fg sm:text-[1.55rem]">Library</h1>
+          <p className="mt-1 text-sm text-fg-secondary">
             Browse exercise sets, import your own, and jump into any exercise.
           </p>
         </div>
@@ -104,7 +104,7 @@ export function LibraryView() {
       </div>
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="sm:w-[320px]" data-tour="set-picker">
+        <div className="sm:w-[400px]" data-tour="set-picker">
           <SetPicker
             activeSetId={activeSetId}
             setSummaries={availableSets}
@@ -115,7 +115,7 @@ export function LibraryView() {
         </div>
         <label
           data-tour="search"
-          className="surface-deep flex h-11 flex-1 items-center gap-2 rounded-[10px] px-3"
+          className="surface-deep flex h-11 flex-1 items-center gap-2 rounded-[8px] px-3"
         >
           <Search size={16} strokeWidth={1.5} className="text-fg-tertiary" aria-hidden />
           <input

@@ -21,12 +21,12 @@ import type { Section } from '../../types';
 import { cn } from '../ui';
 
 const iconBtn =
-  'rounded-md p-1 text-fg-tertiary hover:bg-fg/5 hover:text-fg disabled:opacity-30 ' +
+  'rounded-[8px] p-1 text-fg-tertiary hover:bg-fg/5 hover:text-fg disabled:opacity-30 ' +
   'disabled:hover:bg-transparent disabled:pointer-events-none focus:outline-none ' +
   'focus-visible:ring-2 focus-visible:ring-accent';
 
 const dragHandle =
-  'cursor-grab touch-none rounded-md p-1 text-fg-tertiary hover:bg-fg/5 hover:text-fg ' +
+  'cursor-grab touch-none rounded-[8px] p-1 text-fg-tertiary hover:bg-fg/5 hover:text-fg ' +
   'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent active:cursor-grabbing';
 
 /** Manage the set's sections: drag to reorder (keyboard-accessible via the
@@ -54,7 +54,7 @@ export function SectionsPanel() {
   };
 
   return (
-    <div className="surface-card rounded-[12px] p-4">
+    <div className="surface-card rounded-[8px] p-4">
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-medium text-fg">Sections</h2>
         <button

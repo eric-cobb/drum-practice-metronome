@@ -133,7 +133,7 @@ export function Tile({
       aria-label={name ? `Exercise ${number}: ${name}` : `Exercise ${number}`}
       aria-current={state === 'current' ? 'true' : undefined}
       className={cn(
-        'surface-tile relative overflow-hidden rounded-[11px] text-fg',
+        'surface-tile relative overflow-hidden rounded-[8px] text-fg',
         'transition duration-[120ms] hover:brightness-110',
         'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-transparent',
       )}
@@ -142,7 +142,7 @@ export function Tile({
       {/* Tint overlay above the surface gradient, below the content. */}
       {s.tint && (
         <span
-          className="pointer-events-none absolute inset-0 rounded-[11px]"
+          className="pointer-events-none absolute inset-0 rounded-[8px]"
           style={{ background: s.tint }}
           aria-hidden
         />

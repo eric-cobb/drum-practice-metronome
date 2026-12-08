@@ -8,7 +8,7 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 const FIELD =
-  'h-9 w-full rounded-[10px] surface-deep px-3 text-sm text-fg ' +
+  'h-9 w-full rounded-[8px] surface-deep px-3 text-sm text-fg ' +
   'placeholder:text-fg-muted tabular-nums ' +
   'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ' +
   'focus-visible:ring-offset-2 focus-visible:ring-offset-transparent';
@@ -23,7 +23,7 @@ export function Input({ label, id, className, ...rest }: InputProps) {
   if (!label) return field;
   return (
     <label htmlFor={fieldId} className="flex flex-col gap-1.5">
-      <span className="text-[10px] font-medium uppercase tracking-[0.1em] text-fg-tertiary">
+      <span className="text-xs font-medium text-fg-tertiary">
         {label}
       </span>
       {field}

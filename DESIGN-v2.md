@@ -1,5 +1,15 @@
 # Design v2 — InThePocket
 
+> **Studio revision (Dec 2026) — read this first.** The v2 structure below (four views, components, behaviors) still holds, but its visual treatment has been replaced. Where this box conflicts with the rest of the document, this box wins.
+>
+> - **Flat, not dimensional.** One canvas color; in-flow surfaces are flat fills with a hairline border. No surface gradients, inner highlights or card shadows. Only floating layers (popovers, dialogs) cast a shadow. Prefer content on the page over content in a card.
+> - **One accent.** Violet `#7b6af5` (deeper `#6553e0` under white text). The purple→cyan gradient, the play-button bloom and the cyan second hue are gone; `--accent-gradient*` names remain but hold solid fills.
+> - **Paper for notation.** Notation always sits on a warm paper sheet (`.paper`, `#f6f3ec`) in both themes, which re-scopes the notation, sticking and verdict tokens to on-paper values.
+> - **Type.** Geist (`@fontsource-variable/geist`, bundled for offline use) everywhere, with `tabular-nums` on changing numbers. Page titles ~1.55rem semibold with tight tracking. Labels are sentence case at `text-xs` or larger — no 9–11px all-caps labels. Units sit under numbers ("bpm", "reps").
+> - **Corners.** 8px for controls and small surfaces, 16px for large surfaces, fully round for pills and circular buttons. Nothing else.
+> - **Widths.** 1080px for Practice, Library and History; 720px for Settings and the Free-mode body.
+> - **Contrast.** Muted and tertiary text ≥4.5:1 on every surface in both themes.
+
 This document supersedes the original `DESIGN.md` entirely. It defines the visual language, information architecture, and component specs for the redesigned app. Where v2 conflicts with the original DESIGN.md, v2 wins.
 
 ## 1. Design philosophy
@@ -208,7 +218,7 @@ Respect `prefers-reduced-motion`. When set:
 
 ## 4. Typography
 
-System sans throughout. No custom display fonts. Personality comes from color and depth, not typeface.
+*(Superseded by the Studio revision at the top: Geist throughout.)* System sans throughout. No custom display fonts. Personality comes from color and depth, not typeface.
 
 ```css
 font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;

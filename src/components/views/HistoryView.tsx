@@ -20,7 +20,7 @@ import { SessionRow } from '../History/SessionRow';
 import { newBestSessionIds } from '../History/stats';
 
 const field =
-  'surface-deep h-9 rounded-[10px] px-2.5 text-sm text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent';
+  'surface-deep h-9 rounded-[8px] px-2.5 text-sm text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent';
 
 function dayBound(value: string, end: boolean): number | null {
   if (!value) return null;
@@ -58,11 +58,11 @@ export function HistoryView() {
     setId ? (setTitleById.get(setId) ?? `${setId} (deleted)`) : null;
 
   return (
-    <div className="mx-auto max-w-[1000px] px-8 py-7">
+    <div className="mx-auto max-w-[1080px] px-4 pb-10 pt-4 sm:px-8 sm:pt-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h1 className="text-xl font-medium text-fg">History</h1>
-          <p className="text-xs text-fg-secondary">
+          <h1 className="text-[1.3rem] font-semibold leading-tight tracking-[-0.02em] text-fg sm:text-[1.55rem]">History</h1>
+          <p className="mt-1 text-sm text-fg-secondary">
             Your practice sessions, weekly stats, and per-exercise bests.
           </p>
         </div>
@@ -87,7 +87,7 @@ export function HistoryView() {
       ) : (
         <>
           {nag && (
-            <div className="bg-accent-gradient-soft mt-6 flex flex-wrap items-center justify-between gap-2 rounded-[12px] px-4 py-3 text-sm">
+            <div className="bg-accent-gradient-soft mt-6 flex flex-wrap items-center justify-between gap-2 rounded-[8px] px-4 py-3 text-sm">
               <span className="text-fg-secondary">It’s been a while since your last backup.</span>
               <div className="flex gap-3">
                 <button
@@ -125,7 +125,7 @@ export function HistoryView() {
 
           <div className="mt-8">
             <div className="mb-3 flex flex-wrap items-center gap-2">
-              <h2 className="mr-auto text-sm font-medium text-fg">Recent sessions</h2>
+              <h2 className="mr-auto text-sm font-semibold text-fg">Recent sessions</h2>
               <select
                 aria-label="Filter by mode"
                 value={filter.mode}

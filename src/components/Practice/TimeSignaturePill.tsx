@@ -25,7 +25,7 @@ const stepBtn =
 function choice(selected: boolean): string {
   return cn(
     'rounded-[8px] text-sm font-medium tabular-nums transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
-    selected ? 'bg-accent-gradient text-white' : 'surface-deep text-fg-secondary hover:brightness-110',
+    selected ? 'bg-accent-gradient-strong text-white' : 'surface-deep text-fg-secondary hover:brightness-110',
   );
 }
 
@@ -40,7 +40,7 @@ function TimeSignatureControl() {
 
   return (
     <fieldset className="flex w-72 flex-col gap-3">
-      <legend className="mb-1 text-[10px] font-medium uppercase tracking-[0.1em] text-fg-tertiary">
+      <legend className="mb-1 text-xs font-medium text-fg-tertiary">
         Time signature
       </legend>
       <div className="flex items-center gap-4">

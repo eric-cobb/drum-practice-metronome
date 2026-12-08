@@ -155,7 +155,7 @@ export function SelectorBody({ close }: { close: () => void }) {
         }}
       />
 
-      <label className="surface-deep flex h-9 items-center gap-2 rounded-[10px] px-3">
+      <label className="surface-deep flex h-9 items-center gap-2 rounded-[8px] px-3">
         <Search size={16} strokeWidth={1.5} className="text-fg-tertiary" aria-hidden />
         <input
           type="search"
@@ -169,7 +169,7 @@ export function SelectorBody({ close }: { close: () => void }) {
 
       {!searchActive && recentExercises.length > 0 && (
         <section className="flex flex-col gap-2">
-          <div className="text-[10px] font-medium uppercase tracking-[0.1em] text-fg-tertiary">
+          <div className="text-xs font-medium text-fg-tertiary">
             Recent
           </div>
           <div className="flex flex-col gap-0.5">
