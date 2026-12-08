@@ -25,7 +25,7 @@ const stepBtn =
 function choice(selected: boolean): string {
   return cn(
     'rounded-[8px] text-sm font-medium tabular-nums transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
-    selected ? 'bg-accent-gradient text-white' : 'surface-deep text-fg-secondary hover:brightness-110',
+    selected ? 'bg-accent-gradient-strong text-white' : 'surface-deep text-fg-secondary hover:brightness-110',
   );
 }
 

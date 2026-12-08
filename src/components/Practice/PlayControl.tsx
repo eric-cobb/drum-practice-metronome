@@ -5,7 +5,7 @@ import { PlayButton } from '../ui';
 import { usePlayPulse } from './usePlayPulse';
 
 interface PlayControlProps {
-  size: 'free' | 'exercise';
+  size: 'free' | 'exercise' | 'compact';
 }
 
 /** The play/stop button for the Practice view, wired to the transport and
