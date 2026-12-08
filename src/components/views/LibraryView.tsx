@@ -1,9 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
-import {
-  useExerciseStore,
-  selectCurrentExercise,
-} from '../../state/exercises';
+import { useExerciseStore, selectCurrentExercise } from '../../state/exercises';
 import {
   useProgressStore,
   getCompletedCount as getCompletedCountDb,
@@ -11,6 +8,8 @@ import {
 import { useMetronomeStore } from '../../state/metronome';
 import { useModeStore } from '../../state/mode';
 import { useUiStore } from '../../state/ui';
+import { useSessionStore } from '../../state/sessions';
+import { itemGlances } from '../../tracking/trends';
 import { useEditorStore } from '../../state/editor';
 import { switchSet } from '../../audio/transport';
 import { stopMetronome } from '../../audio/scheduler';
@@ -44,6 +43,8 @@ export function LibraryView() {
   const setView = useUiStore((s) => s.setView);
 
   const progressBySet = useProgressStore((s) => s.bySet);
+  const sessions = useSessionStore((s) => s.sessions);
+  const glances = useMemo(() => itemGlances(sessions), [sessions]);
   const progressForActiveSet = useMemo(
     () => progressBySet[activeSetId] ?? {},
     [progressBySet, activeSetId],
@@ -63,11 +64,16 @@ export function LibraryView() {
   }, [loadedSet, search]);
 
   // Per-set completion counts for the set picker summary.
-  const [completionBySet, setCompletionBySet] = useState<Record<string, number>>({});
+  const [completionBySet, setCompletionBySet] = useState<
+    Record<string, number>
+  >({});
   useEffect(() => {
     let cancelled = false;
     Promise.all(
-      availableSets.map(async (s) => ({ id: s.id, n: await getCompletedCountDb(s.id) })),
+      availableSets.map(async (s) => ({
+        id: s.id,
+        n: await getCompletedCountDb(s.id),
+      })),
     ).then((rows) => {
       if (cancelled) return;
       const next: Record<string, number> = {};
@@ -95,7 +101,9 @@ export function LibraryView() {
     <div className="mx-auto max-w-[1080px] px-4 pb-10 pt-4 sm:px-8 sm:pt-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h1 className="text-[1.3rem] font-semibold leading-tight tracking-[-0.02em] text-fg sm:text-[1.55rem]">Library</h1>
+          <h1 className="text-[1.3rem] font-semibold leading-tight tracking-[-0.02em] text-fg sm:text-[1.55rem]">
+            Library
+          </h1>
           <p className="mt-1 text-sm text-fg-secondary">
             Browse exercise sets, import your own, and jump into any exercise.
           </p>
@@ -117,7 +125,12 @@ export function LibraryView() {
           data-tour="search"
           className="surface-deep flex h-11 flex-1 items-center gap-2 rounded-[8px] px-3"
         >
-          <Search size={16} strokeWidth={1.5} className="text-fg-tertiary" aria-hidden />
+          <Search
+            size={16}
+            strokeWidth={1.5}
+            className="text-fg-tertiary"
+            aria-hidden
+          />
           <input
             type="search"
             value={search}
@@ -134,7 +147,9 @@ export function LibraryView() {
       </div>
 
       {!loadedSet ? (
-        <p className="mt-10 text-center text-sm text-fg-tertiary">No exercise set loaded.</p>
+        <p className="mt-10 text-center text-sm text-fg-tertiary">
+          No exercise set loaded.
+        </p>
       ) : (
         <div className="mt-8 flex flex-col gap-8">
           {sectionedExercises.map(({ section, exercises }) => (
@@ -142,16 +157,23 @@ export function LibraryView() {
               <div className="flex items-center justify-between gap-3">
                 <h2 className="text-sm font-medium text-fg">{section.title}</h2>
                 <span className="text-xs tabular-nums text-fg-tertiary">
-                  {exercises.length} {exercises.length === 1 ? 'exercise' : 'exercises'}
+                  {exercises.length}{' '}
+                  {exercises.length === 1 ? 'exercise' : 'exercises'}
                 </span>
               </div>
               {exercises.length === 0 ? (
-                <p className="text-xs text-fg-muted">No matches in this section.</p>
+                <p className="text-xs text-fg-muted">
+                  No matches in this section.
+                </p>
               ) : (
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  {exercises.map((ex) => (
+                  {exercises.map((ex, i) => (
                     <LibraryCard
                       key={ex.id}
+                      index={i}
+                      glance={
+                        glances.get(`ex:${loadedSet.id}:${ex.id}`) ?? null
+                      }
                       exercise={ex}
                       progress={progressForActiveSet[ex.id] ?? null}
                       defaultBpm={loadedSet.defaultBpm}

@@ -9,9 +9,21 @@ import type { PerformanceSummary } from '../../tracking/types';
 
 /** Left status indicator: gold diamond for a new best, filled accent circle for
  *  a completed session, empty ring for a stopped one (DESIGN-v2 §6). */
-function StatusIndicator({ session, newBest }: { session: Session; newBest: boolean }) {
+function StatusIndicator({
+  session,
+  newBest,
+}: {
+  session: Session;
+  newBest: boolean;
+}) {
   if (newBest) {
-    return <Diamond size={14} className="shrink-0 fill-gold text-gold" aria-label="New best" />;
+    return (
+      <Diamond
+        size={14}
+        className="shrink-0 fill-gold text-gold"
+        aria-label="New best"
+      />
+    );
   }
   if (session.completed) {
     return (
@@ -39,7 +51,12 @@ interface SessionRowProps {
   now: number;
 }
 
-export function SessionRow({ session, newBest, setTitle, now }: SessionRowProps) {
+export function SessionRow({
+  session,
+  newBest,
+  setTitle,
+  now,
+}: SessionRowProps) {
   const [open, setOpen] = useState(false);
   const [notes, setNotes] = useState(session.notes);
   const remove = useSessionStore((s) => s.remove);
@@ -86,7 +103,9 @@ export function SessionRow({ session, newBest, setTitle, now }: SessionRowProps)
             {sessionLabel(session)}
           </span>
           <span className="block truncate text-[11px] text-fg-tertiary">
-            {newBest && <span className="font-medium text-gold-text">New best — </span>}
+            {newBest && (
+              <span className="font-medium text-gold-text">New best — </span>
+            )}
             {context}
           </span>
         </span>
@@ -96,9 +115,12 @@ export function SessionRow({ session, newBest, setTitle, now }: SessionRowProps)
           </span>
           <span className="text-[11px] text-fg-tertiary">
             {session.performance && (
-              <span className="text-fg-secondary">{session.performance.pocketPct}% pocket · </span>
+              <span className="text-fg-secondary">
+                {session.performance.pocketPct}% pocket ·{' '}
+              </span>
             )}
-            {formatDuration(session.durationSeconds)} · {formatRelative(session.startTime, now)}
+            {formatDuration(session.durationSeconds)} ·{' '}
+            {formatRelative(session.startTime, now)}
           </span>
         </span>
       </button>
@@ -108,7 +130,10 @@ export function SessionRow({ session, newBest, setTitle, now }: SessionRowProps)
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-3">
             {(
               [
-                ['Time sig', `${session.timeSignature.numerator}/${session.timeSignature.denominator}`],
+                [
+                  'Time sig',
+                  `${session.timeSignature.numerator}/${session.timeSignature.denominator}`,
+                ],
                 ['Subdivision', SUBDIVISION_LABELS[session.subdivision]],
                 ['Bars/rep', `${session.barsPerRep}`],
                 ['Reps', `${session.repsCompleted} / ${session.targetReps}`],
@@ -117,18 +142,16 @@ export function SessionRow({ session, newBest, setTitle, now }: SessionRowProps)
               ] as [string, string][]
             ).map(([k, v]) => (
               <div key={k}>
-                <dt className="text-xs font-medium text-fg-tertiary">
-                  {k}
-                </dt>
+                <dt className="text-xs font-medium text-fg-tertiary">{k}</dt>
                 <dd className="tabular-nums text-fg-secondary">{v}</dd>
               </div>
             ))}
           </dl>
-          {session.performance && <PerformanceDetails p={session.performance} />}
+          {session.performance && (
+            <PerformanceDetails p={session.performance} />
+          )}
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-xs font-medium text-fg-tertiary">
-              Notes
-            </span>
+            <span className="text-xs font-medium text-fg-tertiary">Notes</span>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
@@ -138,7 +161,12 @@ export function SessionRow({ session, newBest, setTitle, now }: SessionRowProps)
               className="surface-deep resize-y rounded-[8px] px-3 py-2 text-sm text-fg placeholder:text-fg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             />
           </label>
-          <Button variant="destructive" size="sm" className="self-start" onClick={() => void onDelete()}>
+          <Button
+            variant="destructive"
+            size="sm"
+            className="self-start"
+            onClick={() => void onDelete()}
+          >
             Delete session
           </Button>
         </div>
@@ -157,10 +185,18 @@ function PerformanceDetails({ p }: { p: PerformanceSummary }) {
   ];
   if (p.accuracyPct !== null) rows.push(['Notes played', `${p.accuracyPct}%`]);
   rows.push(['Misses / extras', `${p.misses} / ${p.extras + p.wrongPad}`]);
-  if (p.velocity) rows.push(['Evenness', `${Math.round(p.velocity.cv * 100)}% velocity spread`]);
-  if (p.velocity?.accentRatio) rows.push(['Accents', `${p.velocity.accentRatio}× louder`]);
+  if (p.velocity)
+    rows.push([
+      'Evenness',
+      `${Math.round(p.velocity.cv * 100)}% velocity spread`,
+    ]);
+  if (p.velocity?.accentRatio)
+    rows.push(['Accents', `${p.velocity.accentRatio}× louder`]);
   if (p.driftMsPerMin !== null && Math.abs(p.driftMsPerMin) >= 3) {
-    rows.push(['Drift', `${p.driftMsPerMin > 0 ? 'dragged' : 'rushed'} ${Math.abs(p.driftMsPerMin)} ms/min`]);
+    rows.push([
+      'Drift',
+      `${p.driftMsPerMin > 0 ? 'dragged' : 'rushed'} ${Math.abs(p.driftMsPerMin)} ms/min`,
+    ]);
   }
   const spots = p.byPosition.filter((b) => b.n >= 8);
   return (
@@ -181,7 +217,8 @@ function PerformanceDetails({ p }: { p: PerformanceSummary }) {
           <span>By beat position:</span>
           {spots.map((b) => (
             <span key={b.label}>
-              <span className="font-medium text-fg-secondary">{b.label}</span> {feel(b.meanOffsetMs)} (±{b.sdOffsetMs})
+              <span className="font-medium text-fg-secondary">{b.label}</span>{' '}
+              {feel(b.meanOffsetMs)} (±{b.sdOffsetMs})
             </span>
           ))}
         </div>

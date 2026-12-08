@@ -6,6 +6,7 @@ import { ExerciseMode } from '../Practice/ExerciseMode';
 import { ExerciseNav } from '../Practice/ExerciseNav';
 import { InfoStrip } from '../Practice/InfoStrip';
 import { TransportBar } from '../Practice/TransportBar';
+import { CompletionToast } from '../Practice/CompletionToast';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 
 /** Practice view — the metronome (Studio). A page header (in Exercise mode the
@@ -20,30 +21,33 @@ export function PracticeView() {
   const phone = !useMediaQuery('(min-width: 640px)');
 
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-auto">
-      <header className="mx-auto flex w-full max-w-[1080px] shrink-0 flex-col-reverse gap-3 px-4 pt-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6 sm:px-8 sm:pt-8">
-        <div className="flex min-w-0 flex-col gap-1.5">
-          {mode === 'exercise' ? (
-            <>
-              <ExerciseSelector />
-              <InfoStrip />
-            </>
-          ) : (
-            <>
-              <span className="text-xs text-fg-tertiary">Metronome</span>
-              <h1 className="text-[1.3rem] font-semibold leading-tight tracking-[-0.02em] text-fg sm:text-[1.55rem]">
-                Free practice
-              </h1>
-            </>
-          )}
-        </div>
-        <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-end sm:pb-1">
-          <ModeToggle />
-          {mode === 'exercise' && <ExerciseNav />}
-        </div>
-      </header>
-      {mode === 'exercise' ? <ExerciseMode phone={phone} /> : <FreeMode />}
-      {phone && mode === 'exercise' && <TransportBar />}
+    <div className="relative h-full min-h-0">
+      <CompletionToast />
+      <div className="flex h-full min-h-0 flex-col overflow-auto">
+        <header className="mx-auto flex w-full max-w-[1080px] shrink-0 flex-col-reverse gap-3 px-4 pt-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6 sm:px-8 sm:pt-8">
+          <div className="flex min-w-0 flex-col gap-1.5">
+            {mode === 'exercise' ? (
+              <>
+                <ExerciseSelector />
+                <InfoStrip />
+              </>
+            ) : (
+              <>
+                <span className="text-xs text-fg-tertiary">Metronome</span>
+                <h1 className="text-[1.3rem] font-semibold leading-tight tracking-[-0.02em] text-fg sm:text-[1.55rem]">
+                  Free practice
+                </h1>
+              </>
+            )}
+          </div>
+          <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-end sm:pb-1">
+            <ModeToggle />
+            {mode === 'exercise' && <ExerciseNav />}
+          </div>
+        </header>
+        {mode === 'exercise' ? <ExerciseMode phone={phone} /> : <FreeMode />}
+        {phone && mode === 'exercise' && <TransportBar />}
+      </div>
     </div>
   );
 }

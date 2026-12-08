@@ -90,14 +90,22 @@ export function ManageSets() {
   const Chevron = open ? ChevronDown : ChevronRight;
 
   return (
-    <div className="surface-card rounded-[8px] px-4 py-3" data-tour="manage-sets">
+    <div
+      className="surface-card rounded-[8px] px-4 py-3"
+      data-tour="manage-sets"
+    >
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         className="flex w-full items-center gap-2 text-left text-sm font-medium text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
-        <Chevron size={14} strokeWidth={1.5} className="text-fg-tertiary" aria-hidden />
+        <Chevron
+          size={14}
+          strokeWidth={1.5}
+          className="text-fg-tertiary"
+          aria-hidden
+        />
         Manage sets
         <span className="text-xs font-normal tabular-nums text-fg-tertiary">
           ({availableSets.length})
@@ -110,7 +118,9 @@ export function ManageSets() {
             const bundled = s.origin === 'bundled';
             return (
               <li key={s.id} className="flex items-center gap-2 py-1">
-                <span className="flex-1 truncate text-sm text-fg">{s.title}</span>
+                <span className="flex-1 truncate text-sm text-fg">
+                  {s.title}
+                </span>
                 <span
                   className={cn(
                     'rounded px-1.5 py-0.5 text-xs font-medium ',
@@ -160,7 +170,10 @@ export function ManageSets() {
                       onClick={() => void onDelete(s)}
                       aria-label={`Delete ${s.title}`}
                       title="Delete"
-                      className={cn(iconBtn, 'hover:bg-danger/10 hover:text-danger-text')}
+                      className={cn(
+                        iconBtn,
+                        'hover:bg-danger/10 hover:text-danger-text',
+                      )}
                     >
                       <Trash2 size={16} strokeWidth={1.5} aria-hidden />
                     </button>

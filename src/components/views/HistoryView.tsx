@@ -24,7 +24,9 @@ const field =
 
 function dayBound(value: string, end: boolean): number | null {
   if (!value) return null;
-  const ms = new Date(`${value}T${end ? '23:59:59.999' : '00:00:00'}`).getTime();
+  const ms = new Date(
+    `${value}T${end ? '23:59:59.999' : '00:00:00'}`,
+  ).getTime();
   return Number.isNaN(ms) ? null : ms;
 }
 
@@ -39,9 +41,14 @@ export function HistoryView() {
   const [now] = useState(() => Date.now());
   const [filter, setFilter] = useState<SessionFilter>(EMPTY_FILTER);
   const [lastExportAt, setLastExp] = useState<number | null>(getLastExportAt());
-  const [dismissedAt, setDismissed] = useState<number | null>(getBackupDismissedAt());
+  const [dismissedAt, setDismissed] = useState<number | null>(
+    getBackupDismissedAt(),
+  );
 
-  const visible = useMemo(() => filterSessions(sessions, filter), [sessions, filter]);
+  const visible = useMemo(
+    () => filterSessions(sessions, filter),
+    [sessions, filter],
+  );
   const newBestIds = useMemo(() => newBestSessionIds(sessions), [sessions]);
   const setTitleById = useMemo(() => {
     const m = new Map<string, string>();
@@ -50,7 +57,12 @@ export function HistoryView() {
   }, [availableSets]);
   const nag = useMemo(
     () =>
-      shouldNagBackup({ sessions, lastExportAt, lastDismissedAt: dismissedAt, now }),
+      shouldNagBackup({
+        sessions,
+        lastExportAt,
+        lastDismissedAt: dismissedAt,
+        now,
+      }),
     [sessions, lastExportAt, dismissedAt, now],
   );
 
@@ -61,7 +73,9 @@ export function HistoryView() {
     <div className="mx-auto max-w-[1080px] px-4 pb-10 pt-4 sm:px-8 sm:pt-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h1 className="text-[1.3rem] font-semibold leading-tight tracking-[-0.02em] text-fg sm:text-[1.55rem]">History</h1>
+          <h1 className="text-[1.3rem] font-semibold leading-tight tracking-[-0.02em] text-fg sm:text-[1.55rem]">
+            History
+          </h1>
           <p className="mt-1 text-sm text-fg-secondary">
             Your practice sessions, weekly stats, and per-exercise bests.
           </p>
@@ -88,7 +102,9 @@ export function HistoryView() {
         <>
           {nag && (
             <div className="bg-accent-gradient-soft mt-6 flex flex-wrap items-center justify-between gap-2 rounded-[8px] px-4 py-3 text-sm">
-              <span className="text-fg-secondary">It’s been a while since your last backup.</span>
+              <span className="text-fg-secondary">
+                It’s been a while since your last backup.
+              </span>
               <div className="flex gap-3">
                 <button
                   type="button"
@@ -125,11 +141,18 @@ export function HistoryView() {
 
           <div className="mt-8">
             <div className="mb-3 flex flex-wrap items-center gap-2">
-              <h2 className="mr-auto text-sm font-semibold text-fg">Recent sessions</h2>
+              <h2 className="mr-auto text-sm font-semibold text-fg">
+                Recent sessions
+              </h2>
               <select
                 aria-label="Filter by mode"
                 value={filter.mode}
-                onChange={(e) => setFilter((f) => ({ ...f, mode: e.target.value as Mode | 'all' }))}
+                onChange={(e) =>
+                  setFilter((f) => ({
+                    ...f,
+                    mode: e.target.value as Mode | 'all',
+                  }))
+                }
                 className={field}
               >
                 <option value="all">All modes</option>
@@ -140,20 +163,32 @@ export function HistoryView() {
                 type="search"
                 aria-label="Search sessions"
                 value={filter.query}
-                onChange={(e) => setFilter((f) => ({ ...f, query: e.target.value }))}
+                onChange={(e) =>
+                  setFilter((f) => ({ ...f, query: e.target.value }))
+                }
                 placeholder="Search…"
                 className={cn(field, 'min-w-28 flex-1')}
               />
               <input
                 type="date"
                 aria-label="From date"
-                onChange={(e) => setFilter((f) => ({ ...f, from: dayBound(e.target.value, false) }))}
+                onChange={(e) =>
+                  setFilter((f) => ({
+                    ...f,
+                    from: dayBound(e.target.value, false),
+                  }))
+                }
                 className={field}
               />
               <input
                 type="date"
                 aria-label="To date"
-                onChange={(e) => setFilter((f) => ({ ...f, to: dayBound(e.target.value, true) }))}
+                onChange={(e) =>
+                  setFilter((f) => ({
+                    ...f,
+                    to: dayBound(e.target.value, true),
+                  }))
+                }
                 className={field}
               />
             </div>

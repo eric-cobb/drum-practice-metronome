@@ -19,8 +19,14 @@ function WeekBars({ values }: { values: number[] }) {
       {values.map((v, i) => (
         <span
           key={i}
-          className={i === values.length - 1 ? 'bg-accent-gradient' : 'bg-fg/20'}
-          style={{ width: 5, height: Math.max(2, Math.round((v / max) * 24)), borderRadius: 2 }}
+          className={
+            i === values.length - 1 ? 'bg-accent-gradient' : 'bg-fg/20'
+          }
+          style={{
+            width: 5,
+            height: Math.max(2, Math.round((v / max) * 24)),
+            borderRadius: 2,
+          }}
         />
       ))}
     </div>
@@ -51,7 +57,10 @@ function StreakDots({ active }: { active: boolean[] }) {
 /** Horizontal completion bar (active set). */
 function CompletionBar({ fraction }: { fraction: number }) {
   return (
-    <div className="h-1.5 w-14 overflow-hidden rounded-full bg-fg/15" aria-hidden>
+    <div
+      className="h-1.5 w-14 overflow-hidden rounded-full bg-fg/15"
+      aria-hidden
+    >
       <div
         className="bg-accent-gradient h-full rounded-full"
         style={{ width: `${Math.round(fraction * 100)}%` }}
@@ -63,7 +72,13 @@ function CompletionBar({ fraction }: { fraction: number }) {
 /** The three History stat cards (DESIGN-v2 §6): week practice time with a 7-day
  *  bar chart, exercises-completed with a progress bar, and a day streak with
  *  recent-day dots. */
-export function StatCards({ sessions, now }: { sessions: Session[]; now: number }) {
+export function StatCards({
+  sessions,
+  now,
+}: {
+  sessions: Session[];
+  now: number;
+}) {
   const loadedSet = useExerciseStore((s) => s.loadedSet);
   const activeSetId = useExerciseStore((s) => s.activeSetId);
   const progressBySet = useProgressStore((s) => s.bySet);
@@ -81,7 +96,7 @@ export function StatCards({ sessions, now }: { sessions: Session[]; now: number 
   const total = loadedSet?.exercises.length ?? 0;
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <div className="rise-in grid grid-cols-1 gap-4 sm:grid-cols-3">
       <Stat
         label="This week"
         value={formatDuration(current)}
@@ -92,7 +107,9 @@ export function StatCards({ sessions, now }: { sessions: Session[]; now: number 
         label="Exercises"
         value={completed}
         context={total > 0 ? `of ${total} complete` : 'no set loaded'}
-        visual={total > 0 ? <CompletionBar fraction={completed / total} /> : undefined}
+        visual={
+          total > 0 ? <CompletionBar fraction={completed / total} /> : undefined
+        }
       />
       <Stat
         label="Streak"

@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { Check, Diamond } from 'lucide-react';
 import type { Exercise, ExerciseProgress } from '../../types';
+import type { ItemGlance } from '../../tracking/trends';
 import { cn } from '../ui';
 import { tileStateFor } from '../Practice/selector/tileState';
 import { NotationPreview } from './NotationPreview';
@@ -11,21 +12,32 @@ interface LibraryCardProps {
   defaultBpm: number;
   isCurrent: boolean;
   onClick: () => void;
+  /** Latest tempo and latest tracked pocket %, when the exercise has history. */
+  glance?: ItemGlance | null;
+  /** Position in its section, for the entrance stagger. */
+  index?: number;
 }
 
-const STATE_STYLE: Record<string, { borderWidth: string; borderColor: string; tint?: string }> = {
-  default: { borderWidth: '0.5px', borderColor: 'var(--border-accent)' },
-  attempted: { borderWidth: '0.8px', borderColor: 'var(--border-accent)', tint: 'rgba(139,92,246,0.04)' },
+// Studio: state reads through the border, with a faint accent wash only on
+// the current exercise. No gradients.
+const STATE_STYLE: Record<
+  string,
+  { borderWidth: string; borderColor: string; tint?: string }
+> = {
+  default: { borderWidth: '1px', borderColor: 'var(--border-visible)' },
+  attempted: { borderWidth: '1px', borderColor: 'var(--border-accent)' },
   completed: {
-    borderWidth: '0.8px',
-    borderColor: '#8b5cf6',
-    tint: 'linear-gradient(135deg, rgba(139,92,246,0.08), rgba(6,182,212,0.06))',
+    borderWidth: '1px',
+    borderColor: 'color-mix(in srgb, var(--color-accent) 45%, transparent)',
   },
-  mastered: { borderWidth: '0.8px', borderColor: '#fbbf24', tint: 'rgba(251,191,36,0.05)' },
+  mastered: {
+    borderWidth: '1px',
+    borderColor: 'color-mix(in srgb, var(--color-gold) 60%, transparent)',
+  },
   current: {
     borderWidth: '1.5px',
-    borderColor: '#8b5cf6',
-    tint: 'linear-gradient(135deg, rgba(139,92,246,0.12), rgba(6,182,212,0.10))',
+    borderColor: 'var(--color-accent)',
+    tint: 'color-mix(in srgb, var(--color-accent) 7%, transparent)',
   },
 };
 
@@ -35,9 +47,9 @@ function statusText(state: string, progress: ExerciseProgress | null): string {
     case 'current':
       return 'Current exercise';
     case 'mastered':
-      return `Mastered · best ${progress?.bestBpm ?? 0} BPM`;
+      return `Mastered · best ${progress?.bestBpm ?? 0} bpm`;
     case 'completed':
-      return `Completed · best ${progress?.bestBpm ?? 0} BPM`;
+      return `Completed · best ${progress?.bestBpm ?? 0} bpm`;
     case 'attempted':
       return `In progress · ${progress?.totalSessions ?? 0} session${progress?.totalSessions === 1 ? '' : 's'}`;
     default:
@@ -54,10 +66,16 @@ export function LibraryCard({
   defaultBpm,
   isCurrent,
   onClick,
+  glance = null,
+  index = 0,
 }: LibraryCardProps) {
   const state = tileStateFor(progress, defaultBpm, isCurrent);
   const s = STATE_STYLE[state];
-  const style: CSSProperties = { borderWidth: s.borderWidth, borderColor: s.borderColor };
+  const style: CSSProperties = {
+    borderWidth: s.borderWidth,
+    borderColor: s.borderColor,
+    ['--i' as string]: index,
+  };
 
   return (
     <button
@@ -67,8 +85,8 @@ export function LibraryCard({
       aria-label={`Exercise ${exercise.number}: ${exercise.name} — ${statusText(state, progress)}`}
       style={style}
       className={cn(
-        'surface-tile relative flex flex-col gap-2 overflow-hidden rounded-[16px] p-4 text-left',
-        'transition duration-[120ms] hover:brightness-110',
+        'surface-tile rise-in relative flex flex-col gap-2.5 overflow-hidden rounded-[16px] p-4 text-left',
+        'transition-[transform,filter] duration-[160ms] hover:-translate-y-0.5 hover:brightness-110 motion-reduce:hover:translate-y-0',
         'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-transparent',
       )}
     >
@@ -82,12 +100,27 @@ export function LibraryCard({
 
       <div className="relative flex items-center justify-between gap-2">
         <span className="flex min-w-0 items-baseline gap-2">
-          <span className="text-lg font-medium tabular-nums text-fg">#{exercise.number}</span>
-          <span className="truncate text-sm text-fg-secondary">{exercise.name}</span>
+          <span className="text-lg font-medium tabular-nums text-fg">
+            #{exercise.number}
+          </span>
+          <span className="truncate text-sm text-fg-secondary">
+            {exercise.name}
+          </span>
         </span>
-        {state === 'mastered' && <Diamond size={14} className="shrink-0 fill-gold text-gold" aria-hidden />}
+        {state === 'mastered' && (
+          <Diamond
+            size={14}
+            className="shrink-0 fill-gold text-gold"
+            aria-hidden
+          />
+        )}
         {state === 'completed' && (
-          <Check size={15} strokeWidth={2.5} className="shrink-0 text-accent" aria-hidden />
+          <Check
+            size={15}
+            strokeWidth={2.5}
+            className="shrink-0 text-accent"
+            aria-hidden
+          />
         )}
       </div>
 
@@ -95,13 +128,34 @@ export function LibraryCard({
         <NotationPreview exercise={exercise} />
       </div>
 
-      <div className="relative flex items-center justify-between gap-2 text-[11px]">
-        <span className={cn(state === 'mastered' ? 'text-gold-text' : 'text-fg-tertiary')}>
+      <div className="relative flex items-center justify-between gap-2 text-xs">
+        <span
+          className={cn(
+            'truncate',
+            state === 'mastered' ? 'text-gold-text' : 'text-fg-tertiary',
+          )}
+        >
           {statusText(state, progress)}
         </span>
-        {exercise.recommendedBpm && (
-          <span className="tabular-nums text-fg-muted">{exercise.recommendedBpm} BPM</span>
-        )}
+        <span className="flex shrink-0 items-center gap-2 tabular-nums text-fg-muted">
+          {glance?.pocketPct != null && (
+            <span
+              className="text-fg-secondary"
+              title="Pocket % on your most recent tracked session"
+            >
+              {glance.pocketPct}% pocket
+            </span>
+          )}
+          {glance ? (
+            <span title="Tempo of your most recent session">
+              {glance.lastBpm} bpm
+            </span>
+          ) : (
+            exercise.recommendedBpm && (
+              <span>{exercise.recommendedBpm} bpm</span>
+            )
+          )}
+        </span>
       </div>
     </button>
   );

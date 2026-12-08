@@ -149,7 +149,9 @@ export function Tile({
       )}
 
       <span className="relative flex h-full flex-col items-center justify-center px-1">
-        <span className="text-base font-medium leading-none tabular-nums">{number}</span>
+        <span className="text-base font-medium leading-none tabular-nums">
+          {number}
+        </span>
         {name && (
           <span className="mt-1 line-clamp-1 max-w-full text-[9px] leading-tight text-fg-tertiary">
             {name}
@@ -170,7 +172,9 @@ export function Tile({
         >
           <span
             className="block h-full rounded-full bg-accent-gradient"
-            style={{ width: `${Math.round(Math.min(1, Math.max(0, progress)) * 100)}%` }}
+            style={{
+              width: `${Math.round(Math.min(1, Math.max(0, progress)) * 100)}%`,
+            }}
           />
         </span>
       )}

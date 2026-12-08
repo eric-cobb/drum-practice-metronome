@@ -48,7 +48,9 @@ export function Popover({
   const [open, setOpen] = useState(false);
   const anchorRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const [coords, setCoords] = useState<{ top: number; left: number } | null>(null);
+  const [coords, setCoords] = useState<{ top: number; left: number } | null>(
+    null,
+  );
 
   const close = () => setOpen(false);
 
@@ -91,10 +93,7 @@ export function Popover({
     if (!open) return;
     const onPointerDown = (e: MouseEvent) => {
       const t = e.target as Node;
-      if (
-        !anchorRef.current?.contains(t) &&
-        !panelRef.current?.contains(t)
-      ) {
+      if (!anchorRef.current?.contains(t) && !panelRef.current?.contains(t)) {
         setOpen(false);
       }
     };

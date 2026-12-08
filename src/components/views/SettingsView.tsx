@@ -124,7 +124,10 @@ export function SettingsView() {
   }, []);
 
   const [replaceAll, setReplaceAll] = useState(false);
-  const [importMsg, setImportMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [importMsg, setImportMsg] = useState<{
+    ok: boolean;
+    text: string;
+  } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const onPickFile = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -149,7 +152,10 @@ export function SettingsView() {
       ) {
         return;
       }
-      const { added, skipped } = await importSessions(parsed.sessions, replaceAll);
+      const { added, skipped } = await importSessions(
+        parsed.sessions,
+        replaceAll,
+      );
       setImportMsg({
         ok: true,
         text: `Imported ${added} new ${added === 1 ? 'session' : 'sessions'}, skipped ${skipped} ${skipped === 1 ? 'duplicate' : 'duplicates'}.`,
@@ -162,7 +168,9 @@ export function SettingsView() {
   return (
     <div className="mx-auto max-w-[720px] px-4 pb-10 pt-4 sm:px-8 sm:pt-8">
       <div className="mb-6 flex flex-col gap-1">
-        <h1 className="text-[1.3rem] font-semibold leading-tight tracking-[-0.02em] text-fg sm:text-[1.55rem]">Settings</h1>
+        <h1 className="text-[1.3rem] font-semibold leading-tight tracking-[-0.02em] text-fg sm:text-[1.55rem]">
+          Settings
+        </h1>
         <p className="mt-1 text-sm text-fg-secondary">
           Appearance, sound, practice defaults, and local storage.
         </p>
@@ -170,7 +178,11 @@ export function SettingsView() {
 
       <Section title="Appearance">
         <Row label="Theme">
-          <div role="radiogroup" aria-label="Theme" className="surface-deep inline-flex rounded-[8px] p-0.5">
+          <div
+            role="radiogroup"
+            aria-label="Theme"
+            className="surface-deep inline-flex rounded-[8px] p-0.5"
+          >
             {THEMES.map(({ value, label }) => (
               <button
                 key={value}
@@ -180,7 +192,9 @@ export function SettingsView() {
                 onClick={() => setTheme(value)}
                 className={cn(
                   'h-7 rounded-[8px] px-3 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
-                  theme === value ? 'bg-surface-raised text-fg shadow-[0_1px_2px_rgba(0,0,0,0.12)]' : 'text-fg-tertiary hover:text-fg-secondary',
+                  theme === value
+                    ? 'bg-surface-raised text-fg shadow-[0_1px_2px_rgba(0,0,0,0.12)]'
+                    : 'text-fg-tertiary hover:text-fg-secondary',
                 )}
               >
                 {label}
@@ -279,7 +293,8 @@ export function SettingsView() {
           </div>
         </Row>
         <p className="px-1 text-[11px] text-fg-muted">
-          Set Subdivision to Off to hear only the main beats. Changes apply while playing.
+          Set Subdivision to Off to hear only the main beats. Changes apply
+          while playing.
         </p>
       </Section>
 
@@ -307,7 +322,11 @@ export function SettingsView() {
           />
         </Row>
         <Row>
-          <Toggle label="Pre-roll countdown" checked={preRollEnabled} onChange={setPreRollEnabled} />
+          <Toggle
+            label="Pre-roll countdown"
+            checked={preRollEnabled}
+            onChange={setPreRollEnabled}
+          />
         </Row>
         <Row>
           <Toggle
@@ -353,8 +372,17 @@ export function SettingsView() {
             </label>
             {/* No `accept` filter — see LibraryActions: the application/json
                 MIME can grey out .json files in the OS dialog. */}
-            <input ref={fileRef} type="file" onChange={onPickFile} className="hidden" />
-            <Button variant="secondary" size="sm" onClick={() => fileRef.current?.click()}>
+            <input
+              ref={fileRef}
+              type="file"
+              onChange={onPickFile}
+              className="hidden"
+            />
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => fileRef.current?.click()}
+            >
               Import
             </Button>
           </div>
@@ -362,13 +390,19 @@ export function SettingsView() {
         {importMsg && (
           <p
             role="status"
-            className={cn('px-1 text-xs', importMsg.ok ? 'text-[color:var(--color-accent-text)]' : 'text-danger-text')}
+            className={cn(
+              'px-1 text-xs',
+              importMsg.ok
+                ? 'text-[color:var(--color-accent-text)]'
+                : 'text-danger-text',
+            )}
           >
             {importMsg.text}
           </p>
         )}
         <p className="px-1 text-[11px] text-fg-muted">
-          Sessions are stored locally in your browser. Export regularly as a backup.
+          Sessions are stored locally in your browser. Export regularly as a
+          backup.
         </p>
       </Section>
 
@@ -381,13 +415,25 @@ export function SettingsView() {
           <div className="flex flex-col gap-2">
             <span className="text-sm text-fg">Take the tour</span>
             <div className="flex flex-wrap gap-2">
-              <Button variant="ghost" size="sm" onClick={() => startTour('free')}>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => startTour('free')}
+              >
                 Free mode
               </Button>
-              <Button variant="ghost" size="sm" onClick={() => startTour('practice')}>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => startTour('practice')}
+              >
                 Exercise mode
               </Button>
-              <Button variant="ghost" size="sm" onClick={() => startTour('library')}>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => startTour('library')}
+              >
                 Library
               </Button>
             </div>

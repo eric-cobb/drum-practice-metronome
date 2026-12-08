@@ -21,7 +21,11 @@ export function ConfigPill({
   ...rest
 }: ConfigPillProps) {
   const style: CSSProperties = active
-    ? { borderColor: '#8b5cf6', borderWidth: '0.7px', backgroundColor: 'rgba(139,92,246,0.06)' }
+    ? {
+        borderColor: '#8b5cf6',
+        borderWidth: '0.7px',
+        backgroundColor: 'rgba(139,92,246,0.06)',
+      }
     : {};
 
   return (
@@ -37,9 +41,7 @@ export function ConfigPill({
       )}
       {...rest}
     >
-      <span className="text-xs font-medium text-fg-tertiary">
-        {label}
-      </span>
+      <span className="text-xs font-medium text-fg-tertiary">{label}</span>
       <span className="flex w-full items-center justify-between gap-1">
         <span
           className={cn(
@@ -50,7 +52,12 @@ export function ConfigPill({
           {value}
         </span>
         {!disabled && (
-          <ChevronDown size={13} strokeWidth={1.5} className="shrink-0 text-fg-tertiary" aria-hidden />
+          <ChevronDown
+            size={13}
+            strokeWidth={1.5}
+            className="shrink-0 text-fg-tertiary"
+            aria-hidden
+          />
         )}
       </span>
     </button>

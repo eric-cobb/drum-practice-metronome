@@ -27,9 +27,15 @@ function computePosition(anchor: HTMLElement): Position {
   const width = Math.min(POPOVER_WIDTH, vw - 16);
   const gap = 12;
   const top = r.bottom + gap;
-  const left = Math.max(8, Math.min(r.left + r.width / 2 - width / 2, vw - width - 8));
+  const left = Math.max(
+    8,
+    Math.min(r.left + r.width / 2 - width / 2, vw - width - 8),
+  );
   const maxHeight = Math.min(MAX_HEIGHT, vh - top - 12);
-  const arrowLeft = Math.max(16, Math.min(r.left + r.width / 2 - left, width - 16));
+  const arrowLeft = Math.max(
+    16,
+    Math.min(r.left + r.width / 2 - left, width - 16),
+  );
   return { top, left, width, maxHeight, arrowLeft };
 }
 
@@ -79,7 +85,10 @@ export function ExerciseSelectorOverlay({ anchorRef, onClose }: OverlayProps) {
           {/* Pointer arrow connecting the popover to the anchor pill. */}
           <div
             className="absolute -top-[6px] h-3.5 w-3.5 rotate-45 border-l border-t border-[color:var(--border-visible)]"
-            style={{ left: pos.arrowLeft - 7, background: 'var(--popover-arrow-bg)' }}
+            style={{
+              left: pos.arrowLeft - 7,
+              background: 'var(--popover-arrow-bg)',
+            }}
             aria-hidden
           />
           <div

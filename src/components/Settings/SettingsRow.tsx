@@ -1,11 +1,15 @@
 import type { ReactNode } from 'react';
 
-export function Section({ title, children }: { title: string; children: ReactNode }) {
+export function Section({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-xs font-medium text-fg-tertiary">
-        {title}
-      </h2>
+      <h2 className="text-xs font-medium text-fg-tertiary">{title}</h2>
       <div className="flex flex-col gap-3">{children}</div>
     </section>
   );
@@ -14,7 +18,13 @@ export function Section({ title, children }: { title: string; children: ReactNod
 /** A settings row (DESIGN-v2 §6): card surface, label left, control right. When
  *  `label` is omitted the child is a self-labeled control (Toggle/Stepper) and
  *  fills the row. */
-export function Row({ label, children }: { label?: string; children: ReactNode }) {
+export function Row({
+  label,
+  children,
+}: {
+  label?: string;
+  children: ReactNode;
+}) {
   return (
     <div className="surface-card flex min-h-[44px] items-center rounded-[8px] px-4 py-2">
       {label ? (
@@ -28,4 +38,3 @@ export function Row({ label, children }: { label?: string; children: ReactNode }
     </div>
   );
 }
-

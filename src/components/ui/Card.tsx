@@ -32,7 +32,10 @@ export function Card({
   ...rest
 }: CardProps) {
   return (
-    <div className={cn('rounded-[16px]', SURFACE_CLASS[surface], className)} {...rest}>
+    <div
+      className={cn('rounded-[16px]', SURFACE_CLASS[surface], className)}
+      {...rest}
+    >
       {children}
     </div>
   );
