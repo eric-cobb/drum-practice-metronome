@@ -33,7 +33,7 @@ export default function App() {
   useEffect(() => {
     // IndexedDB can be blocked (Firefox private windows, strict modes) or full;
     // degrade to the bundled sets rather than letting a rejection break startup.
-    initSets()
+    const setsReady = initSets()
       .then(() => {
         const activeSetId = useExerciseStore.getState().activeSetId;
         if (activeSetId) void loadProgressForSet(activeSetId);
@@ -44,13 +44,34 @@ export default function App() {
           if (free) useMetronomeStore.getState().applyConfig(free);
         }
       })
-      .catch((err) => console.error('Set loading failed; using bundled only.', err));
+      .catch((err) =>
+        console.error('Set loading failed; using bundled only.', err),
+      );
     initTransport();
     initTracking();
     initSessionRecorder();
-    void loadSessions().catch((err) =>
+    const sessionsReady = loadSessions().catch((err) =>
       console.error('Session history unavailable (IndexedDB blocked?).', err),
     );
+    // Exercises start at last completed tempo + 5 (tempoProgression.ts). The
+    // sets and the session log load in parallel, so apply it once both are in,
+    // unless the user has already started playing.
+    void Promise.all([setsReady, sessionsReady]).then(() => {
+      if (useModeStore.getState().mode !== 'exercise') return;
+      if (useMetronomeStore.getState().isPlaying) return;
+      useExerciseStore.getState().applyHistoryTempo();
+    });
+    // Finishing the last exercise of a set leaves you on it (no auto-advance),
+    // so step its tempo up for the next run once that session is saved. Other
+    // completions advance to the next exercise, which carries the live tempo.
+    const unsubscribeSessions = useSessionStore.subscribe((state, prev) => {
+      if (state.sessions.length <= prev.sessions.length) return;
+      const ex = useExerciseStore.getState();
+      if (!ex.setComplete || useModeStore.getState().mode !== 'exercise')
+        return;
+      if (useMetronomeStore.getState().isPlaying) return;
+      ex.applyHistoryTempo();
+    });
     void requestPersistentStorage();
 
     // Persist the live BPM into the active set's SetState as the user adjusts
@@ -99,6 +120,7 @@ export default function App() {
       if (freeDebounce !== null) window.clearTimeout(freeDebounce);
       unsubscribe();
       unsubscribeFree();
+      unsubscribeSessions();
     };
   }, [initSets, loadSessions, loadProgressForSet]);
 
