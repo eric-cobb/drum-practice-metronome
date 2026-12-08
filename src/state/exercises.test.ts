@@ -11,6 +11,7 @@ import {
 import { useMetronomeStore } from './metronome';
 import { useModeStore } from './mode';
 import { useSessionStore } from './sessions';
+import { db } from '../db/schema';
 import type { Session } from '../types';
 
 // Zustand stores are singletons, so reset the relevant slices before each test.
@@ -245,5 +246,23 @@ describe('mode switch snapshot / restore', () => {
     expect(m.subdivision).toBe('eighth');
     expect(m.barsPerRep).toBe(4);
     expect(m.targetReps).toBe(8);
+  });
+});
+
+describe('per-set state sync bookkeeping', () => {
+  it('stamps a changed set and queues it for sync', async () => {
+    const setId = useExerciseStore.getState().activeSetId;
+    await db.syncOutbox.clear();
+    const before = Date.now();
+    useExerciseStore.getState().nextExercise();
+
+    const state = useExerciseStore.getState().setStates[setId];
+    expect(state.updatedAt).toBeGreaterThanOrEqual(before);
+    const stored = JSON.parse(localStorage.getItem('metronome-set-states')!);
+    expect(stored[setId].updatedAt).toBe(state.updatedAt);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(await db.syncOutbox.get(`setState:${setId}`)).toMatchObject({
+      op: 'put',
+    });
   });
 });

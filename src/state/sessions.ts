@@ -6,6 +6,8 @@ import { create } from 'zustand';
 import type { HitLog } from '../tracking/hitLog';
 import { db } from '../db/schema';
 import { readLocal, writeLocal } from '../storage';
+import { sessionSyncId } from '../sync/ids';
+import { enqueue, outboxEntry } from '../sync/outbox';
 import type { ExerciseSet, Mode, Session, SessionExport } from '../types';
 
 export const SESSION_EXPORT_SCHEMA_VERSION = 1;
@@ -214,12 +216,26 @@ export function dedupeImport(
   return { toAdd, skipped };
 }
 
-/** Drop the imported id so Dexie assigns a fresh auto-increment one. */
-const withoutId = (s: Session): Session => {
+/** Drop the imported id so Dexie assigns a fresh auto-increment one, and give
+ *  the session its sync identity. */
+const forImport = (s: Session): Session => {
   const { id: _id, ...rest } = s;
   void _id;
-  return rest;
+  return {
+    ...rest,
+    syncId: sessionSyncId(rest),
+    updatedAt: rest.updatedAt ?? rest.endTime,
+  };
 };
+
+/** A session ready to store: sync identity and change time filled in. */
+export function withSyncFields(session: Session, now: number): Session {
+  return {
+    ...session,
+    syncId: session.syncId ?? sessionSyncId(session),
+    updatedAt: now,
+  };
+}
 
 // --- Backup reminder (SPEC §4) -----------------------------------------------
 
@@ -359,41 +375,87 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
   },
 
   saveSession: async (session) => {
-    const id = await db.sessions.add(session);
+    const row = withSyncFields(session, Date.now());
+    const id = await db.transaction(
+      'rw',
+      db.sessions,
+      db.syncOutbox,
+      async () => {
+        const newId = await db.sessions.add(row);
+        await enqueue([outboxEntry('session', row.syncId!, 'put')]);
+        return newId;
+      },
+    );
     set((state) => ({
-      sessions: [{ ...session, id }, ...state.sessions].sort(byNewest),
+      sessions: [{ ...row, id }, ...state.sessions].sort(byNewest),
     }));
     return id;
   },
 
   remove: async (id) => {
-    await db.sessions.delete(id);
-    await db.hitLogs.delete(id);
+    await db.transaction(
+      'rw',
+      [db.sessions, db.hitLogs, db.syncOutbox],
+      async () => {
+        const row = await db.sessions.get(id);
+        await db.sessions.delete(id);
+        await db.hitLogs.delete(id);
+        if (row?.syncId)
+          await enqueue([outboxEntry('session', row.syncId, 'delete')]);
+      },
+    );
     set((state) => ({ sessions: state.sessions.filter((s) => s.id !== id) }));
   },
 
   updateNotes: async (id, notes) => {
-    await db.sessions.update(id, { notes });
+    const updatedAt = Date.now();
+    await db.transaction('rw', db.sessions, db.syncOutbox, async () => {
+      await db.sessions.update(id, { notes, updatedAt });
+      const row = await db.sessions.get(id);
+      if (row?.syncId)
+        await enqueue([outboxEntry('session', row.syncId, 'put')]);
+    });
     set((state) => ({
-      sessions: state.sessions.map((s) => (s.id === id ? { ...s, notes } : s)),
+      sessions: state.sessions.map((s) =>
+        s.id === id ? { ...s, notes, updatedAt } : s,
+      ),
     }));
   },
 
   importSessions: async (imported, replaceAll) => {
     let summary: { added: number; skipped: number };
-    if (replaceAll) {
-      await db.sessions.clear();
-      await db.hitLogs.clear();
-      await db.sessions.bulkAdd(imported.map(withoutId));
-      summary = { added: imported.length, skipped: 0 };
-    } else {
-      const existing = await db.sessions.toArray();
-      const { toAdd, skipped } = dedupeImport(existing, imported);
-      await db.sessions.bulkAdd(toAdd.map(withoutId));
-      summary = { added: toAdd.length, skipped };
-    }
+    await db.transaction(
+      'rw',
+      [db.sessions, db.hitLogs, db.syncOutbox],
+      async () => {
+        if (replaceAll) {
+          const rows = imported.map(forImport);
+          const keep = new Set(rows.map((r) => r.syncId));
+          const dropped = (await db.sessions.toArray())
+            .map((r) => r.syncId)
+            .filter((k): k is string => !!k && !keep.has(k));
+          await db.sessions.clear();
+          await db.hitLogs.clear();
+          await db.sessions.bulkAdd(rows);
+          await enqueue([
+            ...dropped.map((k) => outboxEntry('session', k, 'delete')),
+            ...rows.map((r) => outboxEntry('session', r.syncId!, 'put')),
+          ]);
+          summary = { added: imported.length, skipped: 0 };
+        } else {
+          const existing = await db.sessions.toArray();
+          const { toAdd, skipped } = dedupeImport(existing, imported);
+          const rows = toAdd.map(forImport);
+          await db.sessions.bulkAdd(rows);
+          await enqueue(
+            rows.map((r) => outboxEntry('session', r.syncId!, 'put')),
+          );
+          summary = { added: toAdd.length, skipped };
+        }
+      },
+    );
     // Reload from IndexedDB so the list reflects the fresh auto-assigned ids.
     await get().load();
-    return summary;
+    return summary!;
   },
 }));

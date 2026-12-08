@@ -10,6 +10,7 @@
 // selector and the export/delete affordances in Settings.
 
 import { db } from '../db/schema';
+import { enqueueOne } from '../sync/outbox';
 import { getBeatGrouping, subdivisionsPerPulse } from '../meter';
 import {
   FOOT_VOICES,
@@ -524,7 +525,13 @@ export async function loadUserSets(): Promise<LoadedSet[]> {
     // Persist the upgrade once so the repair is permanent (and the editor /
     // export see v2). importedAt is preserved so the Manage-sets order is stable.
     if (changed) {
-      await db.userSets.put({ id: r.id, importedAt: r.importedAt, data: set });
+      await db.userSets.put({
+        id: r.id,
+        importedAt: r.importedAt,
+        data: set,
+        updatedAt: Date.now(),
+      });
+      await enqueueOne('userSet', r.id);
     }
     sets.push({ ...set, origin: 'user-imported' as SetOrigin });
   }
@@ -620,7 +627,14 @@ export async function importUserSet(file: File): Promise<ImportResult> {
 
 /** Commit a pending import that already passed validation. */
 export async function saveUserSet(set: ExerciseSet): Promise<void> {
-  await db.userSets.put({ id: set.id, importedAt: Date.now(), data: set });
+  const now = Date.now();
+  await db.userSets.put({
+    id: set.id,
+    importedAt: now,
+    data: set,
+    updatedAt: now,
+  });
+  await enqueueOne('userSet', set.id);
 }
 
 /** Commit a pending import after the user chose "Replace existing". Disallowed
@@ -674,4 +688,5 @@ export async function exportUserSet(setId: string): Promise<Blob> {
  *  same id restores everything (ARCHITECTURE §Delete flow). */
 export async function deleteUserSet(setId: string): Promise<void> {
   await db.userSets.delete(setId);
+  await enqueueOne('userSet', setId, 'delete');
 }

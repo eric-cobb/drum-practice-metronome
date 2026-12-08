@@ -9,7 +9,9 @@
 
 import { create } from 'zustand';
 import { db } from '../db/schema';
-import type { ExerciseProgress, Session } from '../types';
+import { readLocal, writeLocal } from '../storage';
+import { enqueue, outboxEntry } from '../sync/outbox';
+import type { ExerciseProgress, ProgressMark, Session } from '../types';
 
 // --- Pure helpers (testable) -------------------------------------------------
 
@@ -63,6 +65,144 @@ export function applySession(
   };
 }
 
+// --- Rebuilding from the session log (account sync) ------------------------
+//
+// With account sync, progress is rebuilt from the merged session log plus the
+// progress marks (manual completions and resets) instead of syncing these
+// rows, which would double-count totals when two devices merge.
+
+export const completeMarkKey = (setId: string, exerciseId: string): string =>
+  `complete:${setId}:${exerciseId}`;
+export const resetMarkKey = (setId: string): string => `reset:${setId}`;
+
+/** Merge two marks with the same key: the newer one wins. Marking an exercise
+ *  complete folds in the earlier mark's tempo locally (markCompleted), so the
+ *  newest mark already carries the highest tempo since the last reset. */
+export function mergeMark(a: ProgressMark, b: ProgressMark): ProgressMark {
+  return a.at >= b.at ? a : b;
+}
+
+/** Progress rows for one set, folded from its sessions and marks. Sessions
+ *  that started at or before the set's latest reset don't count, nor do
+ *  completion marks made before it. */
+export function rebuildProgress(
+  setId: string,
+  setDefaultBpm: number,
+  sessions: Session[],
+  marks: ProgressMark[],
+): Record<string, ExerciseProgress> {
+  const resetAt = Math.max(
+    -Infinity,
+    ...marks
+      .filter((m) => m.type === 'reset' && m.setId === setId)
+      .map((m) => m.at),
+  );
+  const rows: Record<string, ExerciseProgress> = {};
+  const ordered = sessions
+    .filter(
+      (s) =>
+        s.mode === 'exercise' &&
+        s.exerciseSetId === setId &&
+        s.exerciseId &&
+        s.startTime > resetAt,
+    )
+    .sort((a, b) => a.startTime - b.startTime);
+  for (const s of ordered) {
+    const next = applySession(
+      rows[s.exerciseId!] ?? null,
+      s,
+      setDefaultBpm,
+      s.endTime,
+    );
+    if (next) rows[s.exerciseId!] = next;
+  }
+  for (const m of marks) {
+    if (m.type !== 'complete' || m.setId !== setId || m.at <= resetAt) continue;
+    const row = rows[m.exerciseId];
+    rows[m.exerciseId] = {
+      id: progressKey(setId, m.exerciseId),
+      setId,
+      exerciseId: m.exerciseId,
+      completed: true,
+      bestBpm: Math.max(row?.bestBpm ?? 0, m.bpm),
+      totalReps: row?.totalReps ?? 0,
+      totalSessions: row?.totalSessions ?? 0,
+      firstCompletedAt: Math.min(row?.firstCompletedAt ?? m.at, m.at),
+      lastPracticedAt: Math.max(row?.lastPracticedAt ?? m.at, m.at),
+    };
+  }
+  return rows;
+}
+
+/** Infer when a set's progress was last reset, for data from before resets
+ *  were recorded: the latest cut-off such that the sessions after it account
+ *  for exactly the session counts in the existing rows. Null when all sessions
+ *  are counted, or when no cut-off fits (for example, deleted or imported
+ *  sessions, which never updated the rows). */
+export function inferResetAt(
+  setId: string,
+  sessions: Session[],
+  rows: ExerciseProgress[],
+): number | null {
+  const ordered = sessions
+    .filter(
+      (s) => s.mode === 'exercise' && s.exerciseSetId === setId && s.exerciseId,
+    )
+    .sort((a, b) => a.startTime - b.startTime);
+  const target = new Map(rows.map((r) => [r.exerciseId, r.totalSessions]));
+  const matches = (from: number): boolean => {
+    const counts = new Map<string, number>();
+    for (let i = from; i < ordered.length; i++) {
+      const id = ordered[i].exerciseId!;
+      counts.set(id, (counts.get(id) ?? 0) + 1);
+    }
+    for (const id of new Set([...counts.keys(), ...target.keys()])) {
+      if ((counts.get(id) ?? 0) !== (target.get(id) ?? 0)) return false;
+    }
+    return true;
+  };
+  if (matches(0)) return null;
+  for (let i = 1; i <= ordered.length; i++) {
+    if (matches(i)) return ordered[i - 1].startTime;
+  }
+  return null;
+}
+
+/** Marks that reproduce the existing rows on top of the session log: a reset
+ *  where one evidently happened, and a completion for each row whose
+ *  completion or best tempo the sessions alone don't explain (from "Mark as
+ *  completed"). */
+export function marksForExistingProgress(
+  setId: string,
+  setDefaultBpm: number,
+  sessions: Session[],
+  rows: ExerciseProgress[],
+): ProgressMark[] {
+  const marks: ProgressMark[] = [];
+  const resetAt = inferResetAt(setId, sessions, rows);
+  if (resetAt !== null) {
+    marks.push({ key: resetMarkKey(setId), type: 'reset', setId, at: resetAt });
+  }
+  const rebuilt = rebuildProgress(setId, setDefaultBpm, sessions, marks);
+  for (const row of rows) {
+    if (!row.completed) continue;
+    const r = rebuilt[row.exerciseId];
+    const bpm = row.bestBpm ?? setDefaultBpm;
+    if (r?.completed && (r.bestBpm ?? 0) >= bpm) continue;
+    const at = row.firstCompletedAt ?? row.lastPracticedAt ?? Date.now();
+    marks.push({
+      key: completeMarkKey(setId, row.exerciseId),
+      type: 'complete',
+      setId,
+      exerciseId: row.exerciseId,
+      bpm,
+      // After any inferred reset, so the mark survives it.
+      at: resetAt !== null ? Math.max(at, resetAt + 1) : at,
+    });
+  }
+  return marks;
+}
+
 // --- Dexie wrappers ----------------------------------------------------------
 
 /** Fold one finalized session into the progress table (no-op for Free sessions
@@ -110,7 +250,68 @@ export async function getCompletedCount(setId: string): Promise<number> {
 
 /** Wipe all progress rows for one set; other sets are untouched (SPEC §7). */
 export async function resetSetProgress(setId: string): Promise<void> {
-  await db.exerciseProgress.where('setId').equals(setId).delete();
+  const mark: ProgressMark = {
+    key: resetMarkKey(setId),
+    type: 'reset',
+    setId,
+    at: Date.now(),
+  };
+  await db.transaction(
+    'rw',
+    [db.exerciseProgress, db.progressMarks, db.syncOutbox],
+    async () => {
+      await db.exerciseProgress.where('setId').equals(setId).delete();
+      await db.progressMarks.put(mark);
+      await enqueue([outboxEntry('progressMark', mark.key, 'put')]);
+    },
+  );
+}
+
+// --- One-time migration to progress marks ------------------------------------
+
+const MARKS_MIGRATED_KEY = 'metronome-progress-marks-migrated';
+
+function readMigratedSets(): Set<string> {
+  try {
+    const parsed = JSON.parse(readLocal(MARKS_MIGRATED_KEY) ?? '[]') as unknown;
+    return new Set(Array.isArray(parsed) ? parsed.map(String) : []);
+  } catch {
+    return new Set();
+  }
+}
+
+/** For progress recorded before marks existed, write the marks that let it be
+ *  rebuilt from the session log (marksForExistingProgress). Runs once per set,
+ *  for the sets passed in (the loaded registry); a user set deleted now and
+ *  re-imported later is migrated then. Leaves the existing rows untouched. */
+export async function migrateProgressMarks(
+  sets: { id: string; defaultBpm: number }[],
+): Promise<void> {
+  const done = readMigratedSets();
+  const pending = sets.filter((x) => !done.has(x.id));
+  if (pending.length === 0) return;
+  await db.transaction(
+    'rw',
+    [db.sessions, db.exerciseProgress, db.progressMarks, db.syncOutbox],
+    async () => {
+      for (const { id, defaultBpm } of pending) {
+        const [rows, sessions, existing] = await Promise.all([
+          db.exerciseProgress.where('setId').equals(id).toArray(),
+          db.sessions.where('exerciseSetId').equals(id).toArray(),
+          db.progressMarks.where('setId').equals(id).count(),
+        ]);
+        if (existing > 0) continue; // marks already recorded since
+        const marks = marksForExistingProgress(id, defaultBpm, sessions, rows);
+        if (marks.length === 0) continue;
+        await db.progressMarks.bulkPut(marks);
+        await enqueue(
+          marks.map((m) => outboxEntry('progressMark', m.key, 'put')),
+        );
+      }
+    },
+  );
+  for (const x of pending) done.add(x.id);
+  writeLocal(MARKS_MIGRATED_KEY, JSON.stringify([...done]));
 }
 
 // --- Reactive cache ----------------------------------------------------------
@@ -187,7 +388,31 @@ export const useProgressStore = create<ProgressState>((set, get) => ({
       firstCompletedAt: existing?.firstCompletedAt ?? now,
       lastPracticedAt: now,
     };
-    await db.exerciseProgress.put(updated);
+    await db.transaction(
+      'rw',
+      [db.exerciseProgress, db.progressMarks, db.syncOutbox],
+      async () => {
+        await db.exerciseProgress.put(updated);
+        const key = completeMarkKey(setId, exerciseId);
+        const [prior, reset] = await Promise.all([
+          db.progressMarks.get(key),
+          db.progressMarks.get(resetMarkKey(setId)),
+        ]);
+        const priorBpm =
+          prior?.type === 'complete' && prior.at > (reset?.at ?? -Infinity)
+            ? prior.bpm
+            : 0;
+        await db.progressMarks.put({
+          key,
+          type: 'complete',
+          setId,
+          exerciseId,
+          bpm: Math.max(priorBpm, bpm),
+          at: now,
+        });
+        await enqueue([outboxEntry('progressMark', key, 'put')]);
+      },
+    );
     set((state) => ({
       bySet: {
         ...state.bySet,

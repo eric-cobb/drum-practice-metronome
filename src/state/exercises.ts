@@ -43,6 +43,7 @@ import { useProgressStore } from './progress';
 import { useSessionStore } from './sessions';
 import { lastCompletedSession, startingBpm } from './tempoProgression';
 import { appTempo } from './appTempo';
+import { enqueue, outboxEntry } from '../sync/outbox';
 export { appTempo, isAppTempoChange } from './appTempo';
 import { readLocal, writeLocal } from '../storage';
 
@@ -94,6 +95,9 @@ function sanitizeSetState(setId: string, value: unknown): SetState | null {
         ? (v.sectionsCollapsed as Record<string, boolean>)
         : {},
     manualBpm: sanitizeManualBpm(v.manualBpm),
+    ...(typeof v.updatedAt === 'number' && Number.isFinite(v.updatedAt)
+      ? { updatedAt: v.updatedAt }
+      : {}),
   };
 }
 function readSetStates(): Record<string, SetState> {
@@ -112,8 +116,35 @@ function readSetStates(): Record<string, SetState> {
     return {};
   }
 }
+// What was last written, to tell which sets changed. Null until first write.
+let lastWrittenStates: Record<string, SetState> | null = null;
+
+const withoutStamp = (st: SetState | undefined): string => {
+  if (!st) return '';
+  const { updatedAt: _u, ...rest } = st;
+  void _u;
+  return JSON.stringify(rest);
+};
+
+/** Persist the per-set states. Sets whose contents changed get a fresh
+ *  `updatedAt` and a sync outbox entry; the stamps are written into `states`
+ *  in place, so callers' copies carry them into the store. */
 function writeSetStates(states: Record<string, SetState>): void {
+  const prev = lastWrittenStates ?? readSetStates();
+  const now = Date.now();
+  const changed: string[] = [];
+  for (const [setId, st] of Object.entries(states)) {
+    if (withoutStamp(st) === withoutStamp(prev[setId])) {
+      const stamp = prev[setId]?.updatedAt ?? st.updatedAt;
+      if (stamp !== st.updatedAt) states[setId] = { ...st, updatedAt: stamp };
+    } else {
+      states[setId] = { ...st, updatedAt: now };
+      changed.push(setId);
+    }
+  }
   writeLocal(SET_STATES_KEY, JSON.stringify(states));
+  lastWrittenStates = { ...states };
+  void enqueue(changed.map((id) => outboxEntry('setState', id, 'put')));
 }
 
 /** Build the default SetState for a freshly-loaded set: position on the first
