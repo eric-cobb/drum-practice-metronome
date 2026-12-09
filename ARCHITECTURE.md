@@ -766,11 +766,12 @@ Design and rationale: [`PLAN-account-sync.md`](./PLAN-account-sync.md). Code in 
   2. Rebuild progress for affected sets.
   3. Push the outbox, clearing only entries that didn't change mid-push.
   4. The first sync for an account queues everything. A browser stays tied to the first account it synced with (`metronome-sync-owner`).
-- **Controller** (`controller.ts`): runs passes on sign-in, 4 s after a local change, on tab focus, on reconnect, and every 5 minutes; one at a time.
+- **Controller** (`controller.ts`): runs passes on sign-in, 4 s after a local change, on tab focus, on reconnect, and every 5 minutes; one at a time. `withSyncPaused` stops it and waits for a pass in progress, so sign-out and account deletion don't race a sync.
+- **Account data controls** (`accountData.ts`, `localData.ts`): signing out can remove this browser's synced data (Dexie tables, per-set state, outbox, owner and cursor keys), after a last sync pass; the stores then reload empty. "Delete my synced data" deletes every document under `users/{uid}/` (`Remote.deleteAll`, the only deletes `firestore.rules` allows, and only for the owner), unlinks this browser from the account, optionally removes its data, and signs out.
 - **Remote** (`remote.ts`, `firestoreRemote.ts`): `users/{uid}/{sessions|setStates|userSets|progressMarks}/{key}` holding `{ payload: JSON string, deleted, updatedAt, serverUpdatedAt }`. The payload is a string because Firestore rejects nested arrays (exercise patterns) and `undefined`.
 - **Lazy loading.** Firebase Auth and Firestore Lite load on the first sign-in, or at startup only if the browser was signed in. Auth is set up with `initializeAuth` (persistence only); the popup/redirect resolver is passed only to the sign-in calls, so restoring a session doesn't wait on the auth-domain iframe.
 - **Hosting.** `vercel.json` proxies `/__/auth/*` to the Firebase project so the auth domain is the app's own (needed for redirect sign-in in Safari and installed iOS apps); the service worker never handles `/__/*`.
-- **Testing.** The engine runs against an in-memory `Remote` in unit tests. End to end: `npm run emulators` plus `npm run dev:emulator`.
+- **Testing.** The engine and account data controls run against an in-memory `Remote` (`fakeRemote.testing.ts`) in unit tests. End to end: `npm run emulators` plus `npm run dev:emulator`.
 
 ## Why these choices
 

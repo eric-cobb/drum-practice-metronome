@@ -7,7 +7,7 @@
 // records between them and the account.
 
 import { db } from '../db/schema';
-import { readLocal, writeLocal } from '../storage';
+import { readLocal, removeLocal, writeLocal } from '../storage';
 import { readStoredSetStates, useExerciseStore } from '../state/exercises';
 import { mergeMark, rebuildSetProgress } from '../state/progress';
 import { useSessionStore } from '../state/sessions';
@@ -58,6 +58,27 @@ function writeCursors(uid: string, cursors: Cursors): void {
 }
 
 export const syncOwner = (): string | null => readLocal(OWNER_KEY) || null;
+
+/** Forget which account this browser synced with: the owner, the pull
+ *  cursors, and changes still waiting to upload. The next sign-in, with any
+ *  account, is a first sync again. */
+export async function unlinkBrowser(): Promise<void> {
+  removeLocal(OWNER_KEY);
+  removeLocal(CURSOR_KEY);
+  await db.syncOutbox.clear();
+}
+
+/** Delete everything in `uid`'s account (SPEC §15). If this browser is linked
+ *  to that account it's unlinked too, so it doesn't count as synced with an
+ *  account that no longer has its data; its own copy is left alone. */
+export async function deleteAccountData(
+  remote: Remote,
+  uid: string,
+): Promise<number> {
+  const deleted = await remote.deleteAll();
+  if (syncOwner() === uid) await unlinkBrowser();
+  return deleted;
+}
 
 export interface SyncResult {
   pulled: number;

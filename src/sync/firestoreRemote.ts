@@ -1,10 +1,10 @@
 // Firestore implementation of the sync Remote (remote.ts). Loaded lazily with
 // the rest of Firebase. Layout: users/{uid}/{collection}/{key}, protected by
-// firestore.rules (each user reads and writes only their own tree).
+// firestore.rules (each user reads, writes and deletes only their own tree).
 
 import type { SyncKind } from '../types';
 import { loadFirebase, useEmulators } from './firebase';
-import { COLLECTIONS, type Remote, type RemoteDoc } from './remote';
+import { COLLECTIONS, SYNC_KINDS, type Remote, type RemoteDoc } from './remote';
 
 /** Firestore allows up to 500 writes per batch. */
 const BATCH_SIZE = 400;
@@ -76,6 +76,26 @@ export function createFirestoreRemote(uid: string): Remote {
             )?.toMillis?.() ?? 0,
         };
       });
+    },
+
+    async deleteAll() {
+      const { db, fs } = await loadFirestore();
+      let deleted = 0;
+      for (const kind of SYNC_KINDS) {
+        // A page at a time until the collection is empty, which also catches
+        // anything another device wrote meanwhile.
+        for (;;) {
+          const snap = await fs.getDocs(
+            fs.query(col(fs, db, kind), fs.limit(BATCH_SIZE)),
+          );
+          if (snap.empty) break;
+          const batch = fs.writeBatch(db);
+          for (const d of snap.docs) batch.delete(d.ref);
+          await batch.commit();
+          deleted += snap.size;
+        }
+      }
+      return deleted;
     },
   };
 }

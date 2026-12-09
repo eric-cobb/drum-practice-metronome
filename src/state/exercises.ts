@@ -45,7 +45,7 @@ import { lastCompletedSession, startingBpm } from './tempoProgression';
 import { appTempo } from './appTempo';
 import { enqueue, outboxEntry } from '../sync/outbox';
 export { appTempo, isAppTempoChange } from './appTempo';
-import { readLocal, writeLocal } from '../storage';
+import { readLocal, removeLocal, writeLocal } from '../storage';
 
 export const COUNT_IN_BARS_MIN = 1;
 export const COUNT_IN_BARS_MAX = 4;
@@ -261,6 +261,10 @@ interface ExerciseState {
   /** Store per-set states merged from the account (sync). The live position
    *  and tempo aren't moved; they apply the next time the set loads. */
   applySyncedSetStates: (states: Record<string, SetState>) => void;
+  /** Forget every per-set state and start over from the sets still here, as
+   *  on a first visit (removing this browser's data, SPEC §15). Imported sets
+   *  must already be gone from IndexedDB. */
+  clearLocalState: () => Promise<void>;
 }
 
 // --- Selectors ---------------------------------------------------------------
@@ -663,6 +667,19 @@ export const useExerciseStore = create<ExerciseState>((set, get) => {
     applySyncedSetStates: (states) => {
       writeSyncedSetStates(states);
       set({ setStates: states });
+    },
+
+    clearLocalState: async () => {
+      removeLocal(SET_STATES_KEY);
+      lastWrittenStates = null;
+      set({
+        activeSetId: '',
+        loadedSet: null,
+        currentExerciseId: '',
+        setStates: {},
+        setComplete: false,
+      });
+      await get().initSets();
     },
   };
 });

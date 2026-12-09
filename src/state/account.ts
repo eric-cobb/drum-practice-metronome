@@ -6,6 +6,7 @@ import { create } from 'zustand';
 import { readLocal, writeLocal } from '../storage';
 import { accountsAvailable } from '../sync/firebaseConfig';
 import { loadFirebase } from '../sync/firebase';
+import type { SignOutOptions } from '../sync/accountData';
 
 export type AccountStatus =
   | 'unavailable' // no Firebase config: local-only build
@@ -38,8 +39,17 @@ interface AccountState {
   user: AccountUser | null;
   /** The last sign-in problem worth showing, or null. */
   error: string | null;
+  /** A sign-out or account-data deletion under way (SPEC §15). */
+  busy: 'signing-out' | 'deleting' | null;
   signIn: () => Promise<void>;
-  signOut: () => Promise<void>;
+  /** Sign out, optionally removing this browser's data. Resolves false if
+   *  it didn't happen (cancelled, or failed with `error` set). */
+  signOut: (options?: SignOutOptions) => Promise<boolean>;
+  /** Delete everything in the account, then sign out, optionally removing
+   *  this browser's data too. Resolves false on failure (`error` set). */
+  deleteSyncedData: (options?: {
+    removeLocalData?: boolean;
+  }) => Promise<boolean>;
 }
 
 /** Set while signed in, so the next startup knows to load Firebase and
@@ -119,6 +129,7 @@ export const useAccountStore = create<AccountState>((set) => ({
   sync: 'off',
   lastSyncedAt: null,
   syncError: null,
+  busy: null,
 
   signIn: async () => {
     if (!accountsAvailable) return;
@@ -153,15 +164,66 @@ export const useAccountStore = create<AccountState>((set) => ({
     }
   },
 
-  signOut: async () => {
+  signOut: async (options = {}) => {
+    set({ busy: 'signing-out', error: null });
     try {
-      const { auth, authModule } = await loadFirebase();
-      await authModule.signOut(auth);
+      const [{ withSyncPaused }, { signOutWithOptions }] = await Promise.all([
+        import('../sync/controller'),
+        import('../sync/accountData'),
+      ]);
+      return await withSyncPaused((account) =>
+        signOutWithOptions(account, firebaseSignOut, options),
+      );
     } catch (err) {
       console.error('Sign-out failed.', err);
+      set({ error: "Couldn't sign out. Please try again." });
+      return false;
+    } finally {
+      set({ busy: null });
+    }
+  },
+
+  deleteSyncedData: async (options = {}) => {
+    const uid = useAccountStore.getState().user?.uid;
+    if (!uid) return false;
+    set({ busy: 'deleting', error: null });
+    try {
+      const [{ withSyncPaused }, { deleteAccountAndSignOut }] =
+        await Promise.all([
+          import('../sync/controller'),
+          import('../sync/accountData'),
+        ]);
+      await withSyncPaused(async (account) => {
+        const remote =
+          account?.uid === uid
+            ? account.remote
+            : (await import('../sync/firestoreRemote')).createFirestoreRemote(
+                uid,
+              );
+        await deleteAccountAndSignOut(
+          { uid, remote },
+          firebaseSignOut,
+          options,
+        );
+      });
+      return true;
+    } catch (err) {
+      console.error('Deleting synced data failed.', err);
+      set({
+        error:
+          "Couldn't delete your synced data. Check your connection and try again.",
+      });
+      return false;
+    } finally {
+      set({ busy: null });
     }
   },
 }));
+
+async function firebaseSignOut(): Promise<void> {
+  const { auth, authModule } = await loadFirebase();
+  await authModule.signOut(auth);
+}
 
 let watching = false;
 

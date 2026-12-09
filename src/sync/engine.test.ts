@@ -6,52 +6,10 @@ import { db } from '../db/schema';
 import { useExerciseStore } from '../state/exercises';
 import { useProgressStore } from '../state/progress';
 import { useSessionStore } from '../state/sessions';
-import type { Session, SetState, SyncKind } from '../types';
+import type { Session, SetState } from '../types';
 import { OtherAccountError, syncOnce } from './engine';
 import { sessionSyncId } from './ids';
-import type { Remote, RemoteDoc, RemoteWrite } from './remote';
-
-class FakeRemote implements Remote {
-  docs = new Map<string, RemoteDoc>();
-  clock = 1_000;
-  writes: RemoteWrite[] = [];
-
-  async write(writes: RemoteWrite[]) {
-    for (const w of writes) {
-      this.writes.push(w);
-      this.docs.set(`${w.kind}/${w.key}`, {
-        ...w,
-        serverUpdatedAt: ++this.clock,
-      });
-    }
-  }
-  async readSince(kind: SyncKind, since: number) {
-    return [...this.docs.values()].filter(
-      (d) => d.kind === kind && d.serverUpdatedAt >= since,
-    );
-  }
-  /** A change made on another device. */
-  inject(
-    kind: SyncKind,
-    key: string,
-    record: object | null,
-    updatedAt: number,
-  ) {
-    void this.write([
-      {
-        kind,
-        key,
-        payload: record ? JSON.stringify(record) : null,
-        deleted: record === null,
-        updatedAt,
-      },
-    ]);
-  }
-  get(kind: SyncKind, key: string) {
-    const d = this.docs.get(`${kind}/${key}`);
-    return d?.payload ? JSON.parse(d.payload) : d;
-  }
-}
+import { FakeRemote } from './fakeRemote.testing';
 
 let SET = '';
 let DEFAULT_BPM = 0;

@@ -20,3 +20,11 @@ export function writeLocal(key: string, value: string): void {
     /* denied or full — best effort, nothing to do */
   }
 }
+
+export function removeLocal(key: string): void {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    /* denied — best effort, nothing to do */
+  }
+}
