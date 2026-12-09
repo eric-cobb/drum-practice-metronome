@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { accountsAvailable } from '../../sync/firebaseConfig';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { Modal } from '../ui';
 
@@ -160,8 +161,9 @@ export function SchemaReferenceModal({ onClose }: { onClose: () => void }) {
         </div>
 
         <p className="text-xs text-fg-muted">
-          Imported sets are stored only in your browser. They are not sent to
-          any server.
+          {accountsAvailable
+            ? 'Imported sets are stored in your browser, and in your account if you sign in to sync. They are never shared with anyone.'
+            : 'Imported sets are stored only in your browser. They are not sent to any server.'}
         </p>
 
         <div className="flex justify-end">

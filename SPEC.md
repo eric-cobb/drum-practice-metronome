@@ -123,7 +123,7 @@ A session is only saved if `repsCompleted >= 1`.
 - Display the current persistence status somewhere in settings (e.g., "Storage: persistent" or "Storage: best-effort"). Useful diagnostic if the user later wonders whether their data is safe.
 
 ### Backup recommendations (shown in UI)
-- A small note near the Export button: "Sessions are stored locally in your browser. Export regularly as a backup."
+- A small note near the Export button: "Sessions are stored locally in your browser. Export regularly as a backup." When sign-in is available: "Sessions are stored in your browser, and in your account while you're signed in. Export to keep a backup of your own."
 - Optional: nag dialog (dismissible, once per 30 days) suggesting an export if it has been more than 30 days since the last one and there are more than 20 unexported sessions.
 
 ### Stats
@@ -455,7 +455,7 @@ The app includes a "Schema reference" section in Settings that shows the JSON fo
 - `SetState` record per set (current exercise, current BPM, selector collapse state — see §7)
 
 ### Persisted progress (IndexedDB via Dexie)
-- `ExerciseProgress` table (see §7): one row per `(setId, exerciseId)` tuple, updated incrementally as sessions finish
+- `ExerciseProgress` table (see §7): one row per `(setId, exerciseId)` tuple, updated incrementally as sessions finish, and rebuilt from the session log plus progress marks (manual completions and resets) when sync brings in changes or a session is deleted (§15)
 - Session log (see §4): one row per completed session
 
 ## 9. Keyboard Shortcuts
@@ -758,3 +758,30 @@ Score the drummer's actual playing from an electronic kit (USB/MIDI) against the
 - Song mode (Phase 13): play along to a local audio file with a tap-along beat map, section and fill markers, and per-section reports (dragging in the chorus, rushing fills, landing the downbeat after a fill). Later: import a user-owned MIDI drum transcription for exact-part scoring; automatic beat detection.
 - Tempo ladder and spaced review driven by this data.
 - Sticking (hand) analysis.
+
+## 15. Accounts and Sync (optional)
+
+Signing in is optional. Without an account the app works exactly as before, entirely in the browser. Builds without Firebase config hide the Account section altogether.
+
+### Sign-in
+- Settings → Account: "Sign in with Google". Signed in, it shows the photo, name, email, sync status and "Sign out". A small avatar sits in the sidebar above Feedback.
+- Sign-in uses a popup, falling back to a full-page redirect when popups are blocked; installed (standalone) apps use the redirect directly. Closing the popup isn't an error.
+- A previous sign-in is restored at startup; if that hasn't finished after 15 seconds, the account shows as signed out with a message.
+
+### What syncs
+- Session history (including the MIDI performance summary), per-set state (position, tempo, hand-set tempos, collapsed sections), imported sets, and progress marks ("Mark as completed", "Reset progress").
+- Not synced: preferences, theme, Free-mode config, tours, the MIDI drum map and calibration (device-specific), and per-hit MIDI logs.
+
+### Behavior
+- The first sign-in on a browser uploads everything already in it, then brings in what the account already has; histories combine.
+- Changes sync a few seconds after they're made, when the app comes back into view or online, and every few minutes. Offline changes wait and sync later.
+- Conflicts: the most recent change wins (a note edit, a deletion); hand-set tempos combine per exercise. Exercise progress is recalculated from the combined history, so totals never double-count.
+- Deleting a session deletes it on every device.
+- A browser that has synced with one account doesn't sync with another: Settings shows "Not synced" and explains why, and nothing is uploaded.
+- Signing out stops syncing and keeps this browser's data.
+- Sync status under the account: "Synced 2m ago", "Syncing…", "Offline. Changes will sync when you're back online.", or "Not synced" with the reason. "Sync now" appears on errors and when offline.
+
+### Out of scope (planned)
+- Removing this browser's data on sign-out.
+- Deleting all account data from within the app.
+- Syncing preferences and per-hit MIDI logs.

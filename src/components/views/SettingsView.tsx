@@ -36,6 +36,7 @@ import { Section, Row } from '../Settings/SettingsRow';
 import { MidiSection } from '../Settings/MidiSection';
 import { AccountSection } from '../Settings/AccountSection';
 import { useAccountStore } from '../../state/account';
+import { accountsAvailable } from '../../sync/firebaseConfig';
 import { FEEDBACK_URL } from '../../feedback';
 
 const THEMES: { value: Theme; label: string }[] = [
@@ -411,8 +412,9 @@ export function SettingsView() {
           </p>
         )}
         <p className="px-1 text-[11px] text-fg-muted">
-          Sessions are stored locally in your browser. Export regularly as a
-          backup.
+          {accountsAvailable
+            ? 'Sessions are stored in your browser, and in your account while you’re signed in. Export to keep a backup of your own.'
+            : 'Sessions are stored locally in your browser. Export regularly as a backup.'}
         </p>
       </Section>
 

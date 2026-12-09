@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { accountsAvailable } from '../../sync/firebaseConfig';
 import { Activity, Plug } from 'lucide-react';
 import { useMidiStore } from '../../state/midi';
 import { LEARNABLE_VOICES, notesForVoice } from '../../midi/drumMap';
@@ -47,7 +48,11 @@ export function MidiSection() {
           <p className="px-1 text-[11px] text-fg-muted">
             {status === 'denied'
               ? 'MIDI access was blocked. Allow it in the browser’s site settings, then connect again.'
-              : 'Plug your kit in over USB, then connect. Your playing is scored against the click: timing, consistency and dynamics. Nothing leaves your browser.'}
+              : `Plug your kit in over USB, then connect. Your playing is scored against the click: timing, consistency and dynamics. ${
+                  accountsAvailable
+                    ? 'Hit-by-hit detail stays in this browser; when you’re signed in, each session’s summary syncs with your history.'
+                    : 'Nothing leaves your browser.'
+                }`}
           </p>
         </>
       )}

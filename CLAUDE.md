@@ -2,7 +2,7 @@
 
 A drum practice tool combining a precision metronome with a structured exercise mode for working through method books (Stick Control being the primary target). Built for personal use during structured drum practice.
 
-This is single-user, local-only software. No backend, no auth, no cloud sync.
+This is single-user software that runs entirely in the browser and works offline. There's no server code of our own. Signing in with Google is optional: it syncs one person's data across their devices through Firebase (Auth + Firestore Lite), and without Firebase config the app is local-only (SPEC §15, PLAN-account-sync.md).
 
 ## Required Reading
 
@@ -32,6 +32,7 @@ Both modes share the same underlying metronome engine, session log, and settings
 - **Tailwind CSS** — styling, no other CSS frameworks
 - **Zustand** — state management; no Redux, no Context API for shared state
 - **Dexie** — IndexedDB wrapper for session log
+- **Firebase** (Auth + Firestore Lite) — optional Google sign-in and sync, lazy-loaded; config from `VITE_FIREBASE_*` env vars
 - **VexFlow** — music notation rendering for Exercise mode
 - **@dnd-kit** — drag-to-reorder in the in-app editor (sections and exercises)
 - **Web Audio API** — native, no library; scheduler pattern is critical (see ARCHITECTURE.md)
@@ -72,7 +73,7 @@ src/
     metronome.ts        # BPM, time sig, subdivision, play state
     mode.ts             # Free / Exercise mode + config snapshot
     exercises.ts        # set registry, active set, position, count-in/auto-start
-    progress.ts         # per-exercise completion cache (Dexie)
+    progress.ts         # per-exercise completion cache (Dexie), rebuilt from sessions + progress marks
     sessions.ts         # session log (Dexie wrapper)
     theme.ts            # light/dark/auto
     ui.ts               # activeView — the four-view router (DESIGN-v2 §5)
@@ -80,6 +81,7 @@ src/
     editor.ts           # in-app pattern editor draft state (Phase 11)
     tour.ts             # guided-tour state machine (SPEC §13)
     confirm.ts          # imperative confirm-dialog queue
+    account.ts          # optional Google sign-in + sync status (SPEC §15)
   components/
     ui/                 # v2 design primitives: Card, Tile, Button, PlayButton,
                         #   Input, Toggle, Stepper, Stat, Popover, Modal, cn
@@ -115,8 +117,10 @@ src/
       library.json      # Library tour steps
     loadExerciseSet.ts  # validate + load bundled & user-imported sets
   db/
-    schema.ts           # Dexie schema (sessions, exerciseProgress, userSets)
+    schema.ts           # Dexie schema (sessions, exerciseProgress, userSets, hitLogs, progressMarks, syncOutbox)
     persistence.ts      # navigator.storage.persist() request + status
+  sync/                 # account sync (SPEC §15): outbox, merge rules, engine,
+                        # controller, Firestore remote, lazy Firebase setup
   midi/                 # Web MIDI input, drum map, clock sync, calibration (SPEC §14)
   tracking/             # matcher, summary, trends, hit logs, live tracker (SPEC §14)
   hooks/
@@ -160,6 +164,7 @@ Exercises live in `src/data/exercises/*.json` and are loaded at runtime. Schema 
 - **localStorage**: last-used settings, current exercise position (so reloading the app resumes where the user left off)
 - **IndexedDB (Dexie)**: session log
 - **JSON export**: user-triggered backup of all sessions
+- **Firestore (optional, signed in)**: copies of sessions, per-set state, imported sets and progress marks under `users/{uid}/`. IndexedDB/localStorage stay the working copy; every synced local write also queues an outbox entry (`src/sync/outbox.ts`), so new write paths for synced data must do the same.
 
 Never store audio in the browser. Audio recording lives in Logic Pro (v2 concern, do not build now).
 
@@ -177,7 +182,7 @@ Never store audio in the browser. Audio recording lives in Logic Pro (v2 concern
 
 Do NOT build any of these without being explicitly asked:
 
-- User accounts, multi-user, cloud sync
+- Multi-user features (sharing, teachers and students, public profiles). Accounts exist only as an optional personal sync (SPEC §15)
 - In-browser audio recording or MediaRecorder usage
 - Audio playback of backing tracks
 - Mobile app wrapping
