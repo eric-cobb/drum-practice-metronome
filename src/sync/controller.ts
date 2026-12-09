@@ -13,6 +13,8 @@ const PERIODIC_MS = 5 * 60_000;
 
 let active: { uid: string; remote: Remote } | null = null;
 let running = false;
+/** Settles when the pass in progress (if any) finishes. */
+let idle: Promise<void> = Promise.resolve();
 let again = false;
 let changeTimer: number | null = null;
 
@@ -52,6 +54,8 @@ export async function syncNow(): Promise<void> {
     return;
   }
   running = true;
+  let finished = () => {};
+  idle = new Promise((resolve) => (finished = resolve));
   const { uid, remote } = active;
   useAccountStore.setState({ sync: 'syncing', syncError: null });
   try {
@@ -69,6 +73,7 @@ export async function syncNow(): Promise<void> {
     if (active?.uid === uid) useAccountStore.setState(describe(err));
   } finally {
     running = false;
+    finished();
   }
   if (again && active) {
     again = false;
@@ -114,6 +119,32 @@ function stop(): void {
   if (periodic !== null) window.clearInterval(periodic);
   if (changeTimer !== null) window.clearTimeout(changeTimer);
   periodic = changeTimer = null;
+}
+
+/** Stop syncing and wait for a pass in progress to finish, then run `fn` with
+ *  the account sync was using (null if it hadn't started). Used to sign out
+ *  or delete the account's data without a sync writing in between. If `fn`
+ *  throws while still signed in to that account, syncing resumes. On success
+ *  it stays stopped: the caller signs out next. */
+export async function withSyncPaused<T>(
+  fn: (current: { uid: string; remote: Remote } | null) => Promise<T>,
+): Promise<T> {
+  const current = active;
+  stop();
+  await idle;
+  try {
+    return await fn(current);
+  } catch (err) {
+    const { status, user } = useAccountStore.getState();
+    if (
+      current &&
+      !active &&
+      status === 'signed-in' &&
+      user?.uid === current.uid
+    )
+      start(current.uid, current.remote);
+    throw err;
+  }
 }
 
 let initialized = false;

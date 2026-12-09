@@ -778,10 +778,10 @@ Signing in is optional. Without an account the app works exactly as before, enti
 - Conflicts: the most recent change wins (a note edit, a deletion); hand-set tempos combine per exercise. Exercise progress is recalculated from the combined history, so totals never double-count.
 - Deleting a session deletes it on every device.
 - A browser that has synced with one account doesn't sync with another: Settings shows "Not synced" and explains why, and nothing is uploaded.
-- Signing out stops syncing and keeps this browser's data.
+- Signing out asks first, and stops syncing. By default this browser keeps its data; ticking "Also remove this browser's practice data" deletes the sessions, MIDI hit logs, progress, progress marks, imported sets, per-set state and sync bookkeeping here, and the app starts over as on a first visit (settings stay). Before removing, one last sync uploads waiting changes; if some can't upload (offline), it asks before losing them.
+- "Delete my synced data" (under the account card) permanently deletes every record in the account, then signs out. It asks first, with the same option to remove this browser's data. If this browser keeps its data it's no longer linked to the account, so signing in again uploads it again. Other signed-in browsers keep their copies and keep syncing new changes until signed out. The Firebase sign-in record itself stays.
 - Sync status under the account: "Synced 2m ago", "Syncing…", "Offline. Changes will sync when you're back online.", or "Not synced" with the reason. "Sync now" appears on errors and when offline.
 
 ### Out of scope (planned)
-- Removing this browser's data on sign-out.
-- Deleting all account data from within the app.
 - Syncing preferences and per-hit MIDI logs.
+- Deleting the Firebase sign-in record from within the app, and telling other signed-in devices that the account's data was deleted.

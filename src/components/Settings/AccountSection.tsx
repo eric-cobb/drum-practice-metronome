@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CircleAlert, CircleCheck, CloudOff, LoaderCircle } from 'lucide-react';
 import { useAccountStore } from '../../state/account';
+import { askConfirm, askConfirmWithOption } from '../../state/confirm';
 import { syncNow } from '../../sync/controller';
 import { formatRelative } from '../History/format';
 import { Avatar } from '../Account/Avatar';
@@ -76,6 +77,54 @@ function SyncLine() {
   }
 }
 
+const REMOVE_LOCAL_LABEL = "Also remove this browser's practice data";
+const REMOVE_LOCAL_HINT =
+  'Sessions, MIDI hit logs, progress, imported sets and set positions are deleted from this browser. Settings stay.';
+
+const confirmUnsynced = (pending: number) =>
+  askConfirm({
+    title: 'Remove unsynced changes?',
+    body: `${pending === 1 ? '1 change' : `${pending} changes`} from this browser couldn't be uploaded to your account (you may be offline). Removing this browser's data now loses ${pending === 1 ? 'it' : 'them'}.`,
+    confirmLabel: 'Remove anyway',
+    destructive: true,
+  });
+
+async function confirmSignOut(): Promise<void> {
+  const { confirmed, checked } = await askConfirmWithOption({
+    title: 'Sign out?',
+    body: 'Syncing stops. Your account keeps its copy of your practice data, and this browser keeps its copy unless you remove it.',
+    confirmLabel: 'Sign out',
+    checkbox: {
+      label: REMOVE_LOCAL_LABEL,
+      hint: REMOVE_LOCAL_HINT,
+      confirmLabel: 'Sign out and remove',
+      destructive: true,
+    },
+  });
+  if (!confirmed) return;
+  await useAccountStore
+    .getState()
+    .signOut({ removeLocalData: checked, confirmUnsynced });
+}
+
+async function confirmDelete(): Promise<void> {
+  const { confirmed, checked } = await askConfirmWithOption({
+    title: 'Delete your synced data?',
+    body: "This permanently deletes the practice history, progress and imported sets stored in your account, then signs you out. It can't be undone. Other browsers you're signed in on keep their copies, so sign out there too. If you keep this browser's copy, signing in again uploads it again.",
+    confirmLabel: 'Delete synced data',
+    destructive: true,
+    checkbox: {
+      label: REMOVE_LOCAL_LABEL,
+      hint: REMOVE_LOCAL_HINT,
+      confirmLabel: 'Delete everywhere',
+    },
+  });
+  if (!confirmed) return;
+  await useAccountStore
+    .getState()
+    .deleteSyncedData({ removeLocalData: checked });
+}
+
 /** Settings → Account (PLAN-account-sync.md). Hidden in builds without a
  *  Firebase config, where the app is local-only. */
 export function AccountSection() {
@@ -85,7 +134,7 @@ export function AccountSection() {
   const sync = useAccountStore((s) => s.sync);
   const syncError = useAccountStore((s) => s.syncError);
   const signIn = useAccountStore((s) => s.signIn);
-  const signOut = useAccountStore((s) => s.signOut);
+  const busy = useAccountStore((s) => s.busy);
 
   if (status === 'unavailable') return null;
 
@@ -121,7 +170,20 @@ export function AccountSection() {
                   Sync now
                 </Button>
               )}
-              <Button variant="ghost" size="sm" onClick={() => void signOut()}>
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={busy !== null}
+                onClick={() => void confirmSignOut()}
+              >
+                {busy === 'signing-out' && (
+                  <LoaderCircle
+                    size={14}
+                    strokeWidth={1.5}
+                    className="animate-spin"
+                    aria-hidden
+                  />
+                )}
                 Sign out
               </Button>
             </div>
@@ -155,6 +217,30 @@ export function AccountSection() {
           </>
         )}
       </div>
+      {status === 'signed-in' && user && (
+        <div className="flex flex-col gap-2 px-1 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs text-fg-muted">
+            Delete everything stored in your account and sign out.
+          </p>
+          <Button
+            variant="destructive"
+            size="sm"
+            className="shrink-0"
+            disabled={busy !== null}
+            onClick={() => void confirmDelete()}
+          >
+            {busy === 'deleting' && (
+              <LoaderCircle
+                size={14}
+                strokeWidth={1.5}
+                className="animate-spin"
+                aria-hidden
+              />
+            )}
+            Delete my synced data
+          </Button>
+        </div>
+      )}
       {(error ?? (status === 'signed-in' ? syncError : null)) && (
         <p role="alert" className="text-xs text-danger-text">
           {error ?? syncError}

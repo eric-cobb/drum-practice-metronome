@@ -37,4 +37,7 @@ export interface Remote {
   write(writes: RemoteWrite[]): Promise<void>;
   /** Records of one kind the server stored at or after `since`. */
   readSince(kind: SyncKind, since: number): Promise<RemoteDoc[]>;
+  /** Delete every record in the account, tombstones included (SPEC §15
+   *  "Delete my synced data"). Resolves with how many were deleted. */
+  deleteAll(): Promise<number>;
 }
