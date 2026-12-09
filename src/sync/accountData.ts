@@ -5,7 +5,7 @@
 // Firebase.
 
 import { db } from '../db/schema';
-import { deleteAccountData, syncOnce } from './engine';
+import { deleteAccountData, OtherAccountError, syncOnce } from './engine';
 import { removeLocalData } from './localData';
 import type { Remote } from './remote';
 
@@ -14,12 +14,19 @@ export interface SyncedAccount {
   remote: Remote;
 }
 
+/** Why changes are still waiting: this browser is linked to another account
+ *  (they never sync to this one), or the upload failed (offline, say). */
+export type UnsyncedReason = 'other-account' | 'upload-failed';
+
 export interface SignOutOptions {
   /** Also remove this browser's synced data (default: keep it). */
   removeLocalData?: boolean;
-  /** Asked when removing would lose changes that couldn't be uploaded
-   *  (offline, say); resolve true to remove anyway. Default: don't. */
-  confirmUnsynced?: (pending: number) => Promise<boolean>;
+  /** Asked when removing would lose changes that couldn't be uploaded;
+   *  resolve true to remove anyway. Default: don't. */
+  confirmUnsynced?: (
+    pending: number,
+    reason: UnsyncedReason,
+  ) => Promise<boolean>;
 }
 
 /** Sign out, removing this browser's data if asked. Before removing, one last
@@ -31,16 +38,18 @@ export async function signOutWithOptions(
   options: SignOutOptions = {},
 ): Promise<boolean> {
   if (options.removeLocalData) {
+    let reason: UnsyncedReason = 'upload-failed';
     if (account) {
       try {
         await syncOnce(account.remote, account.uid);
-      } catch {
-        // Offline, or another account's browser: counted below.
+      } catch (err) {
+        if (err instanceof OtherAccountError) reason = 'other-account';
+        // Otherwise offline or failed: what's left is counted below.
       }
     }
     const pending = await db.syncOutbox.count();
     if (pending > 0) {
-      const ok = (await options.confirmUnsynced?.(pending)) ?? false;
+      const ok = (await options.confirmUnsynced?.(pending, reason)) ?? false;
       if (!ok) return false;
     }
   }

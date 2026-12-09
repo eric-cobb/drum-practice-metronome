@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { CircleAlert, CircleCheck, CloudOff, LoaderCircle } from 'lucide-react';
 import { useAccountStore } from '../../state/account';
 import { askConfirm, askConfirmWithOption } from '../../state/confirm';
+import type { UnsyncedReason } from '../../sync/accountData';
 import { syncNow } from '../../sync/controller';
 import { formatRelative } from '../History/format';
 import { Avatar } from '../Account/Avatar';
@@ -81,13 +82,19 @@ const REMOVE_LOCAL_LABEL = "Also remove this browser's practice data";
 const REMOVE_LOCAL_HINT =
   'Sessions, MIDI hit logs, progress, imported sets and set positions are deleted from this browser. Settings stay.';
 
-const confirmUnsynced = (pending: number) =>
-  askConfirm({
+const confirmUnsynced = (pending: number, reason: UnsyncedReason) => {
+  const changes = pending === 1 ? '1 change' : `${pending} changes`;
+  const them = pending === 1 ? 'it' : 'them';
+  return askConfirm({
     title: 'Remove unsynced changes?',
-    body: `${pending === 1 ? '1 change' : `${pending} changes`} from this browser couldn't be uploaded to your account (you may be offline). Removing this browser's data now loses ${pending === 1 ? 'it' : 'them'}.`,
+    body:
+      reason === 'other-account'
+        ? `This browser's practice history is linked to a different account, so it isn't in this one. Removing this browser's data now loses ${changes} that haven't reached that account either.`
+        : `${changes} from this browser couldn't be uploaded to your account (you may be offline). Removing this browser's data now loses ${them}.`,
     confirmLabel: 'Remove anyway',
     destructive: true,
   });
+};
 
 async function confirmSignOut(): Promise<void> {
   const { confirmed, checked } = await askConfirmWithOption({

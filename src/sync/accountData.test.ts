@@ -183,7 +183,10 @@ describe('signing out', () => {
     });
 
     expect(done).toBe(false);
-    expect(confirmUnsynced).toHaveBeenCalledWith(expect.any(Number) as number);
+    expect(confirmUnsynced).toHaveBeenCalledWith(
+      expect.any(Number) as number,
+      'upload-failed',
+    );
     expect(signOut).not.toHaveBeenCalled();
     expect(await db.sessions.count()).toBe(1);
 
@@ -195,6 +198,23 @@ describe('signing out', () => {
       }),
     ).toBe(true);
     expect(await db.sessions.count()).toBe(0);
+  });
+
+  it('says when the changes belong to another account', async () => {
+    await fillBrowser();
+    await syncOnce(new FakeRemote(), 'someone-else');
+    await fillBrowser(); // queued for someone-else, never synced here
+    const confirmUnsynced = vi.fn(async () => false);
+
+    await signOutWithOptions({ uid: UID, remote }, async () => {}, {
+      removeLocalData: true,
+      confirmUnsynced,
+    });
+
+    expect(confirmUnsynced).toHaveBeenCalledWith(
+      expect.any(Number) as number,
+      'other-account',
+    );
   });
 
   it('keeps everything if signing out fails', async () => {
