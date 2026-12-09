@@ -452,7 +452,7 @@ When `currentExerciseId` changes, the active exercise's config (time signature, 
 
 ### `progress.ts`
 
-Wraps the `ExerciseProgress` Dexie table. Updated incrementally whenever a session finishes; never recomputed from scratch.
+Wraps the `ExerciseProgress` Dexie table. Updated incrementally whenever a session finishes. It's also rebuilt from the session log plus progress marks (manual completions and resets, the `progressMarks` table) when sync brings in changes or a session is deleted: `rebuildProgress` / `rebuildSetProgress` (see Account sync).
 
 ```typescript
 {
@@ -561,7 +561,7 @@ This decouples audio timing from React rendering. The lookahead loop runs at 25m
 There is no single settings blob. State is split across one key per concern (theme, active view, mode, active set id, per-set states, export/backup timestamps, tour state, Free-mode config, persist-requested flag) — see "Persisted store state" above for the full key list. All access goes through the `readLocal`/`writeLocal` wrapper in `src/storage.ts`.
 
 ### IndexedDB via Dexie (sessions + progress + user sets)
-The schema is built up across three progressive versions (Dexie applies upgrades in order). `src/db/schema.ts`:
+The schema is built up across progressive versions (Dexie applies upgrades in order). The first three are below; v4 added `hitLogs` (per-hit MIDI logs, SPEC §14) and v5 added a `syncId` index on sessions (backfilled), `progressMarks` and `syncOutbox` for account sync. See `src/db/schema.ts` for the current schema.
 
 ```typescript
 class MetronomeDB extends Dexie {
@@ -752,6 +752,26 @@ Run validation on both bundled and user-imported sets. Use Zod (or a hand-rolled
 
 On validation failure, return a structured error with a specific message (e.g., "Section 'triplets' referenced by exercise 'sc-25' is not defined in the sections array") so users transcribing their own content can fix their JSON without reading source code.
 
+## Account sync (optional, SPEC §15)
+
+Design and rationale: [`PLAN-account-sync.md`](./PLAN-account-sync.md). Code in `src/sync/`.
+
+- **Working copy stays local.** The app reads and writes Dexie/localStorage as always. Every synced write (sessions, per-set state, imported sets, progress marks) also puts an entry in `syncOutbox`, keyed by record, so entries coalesce.
+- **Identity.** Sessions get a `syncId` from start time, mode, set and exercise, so the same session on two devices is one record.
+- **Engine** (`engine.ts`), one pass:
+  1. Pull each Firestore collection with `serverUpdatedAt >=` a per-kind cursor, and merge (`merge.ts`):
+     - Sessions and imported sets: newest `updatedAt` wins, deletes as tombstones. A pending local delete isn't undone.
+     - Set state: newest wins, hand-set tempos merge per exercise.
+     - Marks: newest wins.
+  2. Rebuild progress for affected sets.
+  3. Push the outbox, clearing only entries that didn't change mid-push.
+  4. The first sync for an account queues everything. A browser stays tied to the first account it synced with (`metronome-sync-owner`).
+- **Controller** (`controller.ts`): runs passes on sign-in, 4 s after a local change, on tab focus, on reconnect, and every 5 minutes; one at a time.
+- **Remote** (`remote.ts`, `firestoreRemote.ts`): `users/{uid}/{sessions|setStates|userSets|progressMarks}/{key}` holding `{ payload: JSON string, deleted, updatedAt, serverUpdatedAt }`. The payload is a string because Firestore rejects nested arrays (exercise patterns) and `undefined`.
+- **Lazy loading.** Firebase Auth and Firestore Lite load on the first sign-in, or at startup only if the browser was signed in. Auth is set up with `initializeAuth` (persistence only); the popup/redirect resolver is passed only to the sign-in calls, so restoring a session doesn't wait on the auth-domain iframe.
+- **Hosting.** `vercel.json` proxies `/__/auth/*` to the Firebase project so the auth domain is the app's own (needed for redirect sign-in in Safari and installed iOS apps); the service worker never handles `/__/*`.
+- **Testing.** The engine runs against an in-memory `Remote` in unit tests. End to end: `npm run emulators` plus `npm run dev:emulator`.
+
 ## Why these choices
 
 **Vite over Next.js**: single-page app, no SSR. Vite imports JSON natively and HMR is fast.
@@ -766,7 +786,7 @@ On validation failure, return a structured error with a specific message (e.g., 
 
 **JSON for exercises (not TypeScript)**: human-editable, no recompile to add exercises, easy to swap sets, easy to share or version.
 
-**No backend**: zero deployment, zero auth, zero ongoing service. JSON export covers backup.
+**No server of our own**: zero deployment beyond static hosting. JSON export covers backup without an account; optional sync uses Firebase, a managed service, with access controlled by `firestore.rules` rather than server code.
 
 ## Performance tracking (MIDI, SPEC §14)
 

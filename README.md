@@ -4,7 +4,7 @@
 
 A drum practice tool combining a precision metronome with structured exercise mode for method-book practice. Built for the specific needs of drummers working through rudimental method books (Stick Control, Syncopation, Master Studies, etc.) but useful for any musician who needs a flexible metronome with session tracking.
 
-**Status:** Active development. Free to use, no account required, no data leaves your browser.
+**Status:** Active development. Free to use, no account required: your practice data stays in your browser unless you choose to sign in with Google to sync it across devices.
 
 ## Features
 
@@ -39,11 +39,12 @@ A schema reference is built into the app (Library → *Schema reference*) so you
 - Tailwind CSS
 - Zustand (state)
 - Dexie (IndexedDB)
+- Firebase Auth + Firestore Lite (optional Google sign-in and sync; loaded only when used)
 - VexFlow (notation rendering)
 - Web Audio API (timing)
 - @dnd-kit (drag-to-reorder in the editor)
 
-No backend. No accounts. All data is stored locally in your browser via IndexedDB and localStorage. (The deployed version uses anonymous Vercel Web Analytics for page-view counts — see [Privacy](#privacy).)
+All data is stored locally in your browser via IndexedDB and localStorage, and the app works offline. Signing in with Google is optional: it syncs your practice history, progress, per-set state and imported sets to your account so they follow you across browsers and devices. There's no server code of our own; sync uses Firebase. (The deployed version also uses anonymous Vercel Web Analytics for page-view counts — see [Privacy](#privacy).)
 
 ## Running Locally
 
@@ -57,6 +58,27 @@ npm run dev
 Requires Node 18+ and a modern browser (Chrome, Firefox, Safari, or Edge from the last few years — Web Audio and IndexedDB are used). No installation needed to use the app once it's running.
 
 The dev server runs on `localhost:5174` by default.
+
+### Optional: Google sign-in and sync
+
+Without Firebase config the app is local-only and the Account section in Settings is hidden. To turn sign-in and sync on, create a Firebase project (Authentication → Google provider; a Firestore database), then put its web config in `.env.local` (not committed):
+
+```bash
+VITE_FIREBASE_API_KEY=...
+VITE_FIREBASE_AUTH_DOMAIN=...
+VITE_FIREBASE_PROJECT_ID=...
+VITE_FIREBASE_STORAGE_BUCKET=...
+VITE_FIREBASE_MESSAGING_SENDER_ID=...
+VITE_FIREBASE_APP_ID=...
+```
+
+Deploy the Firestore security rules (`firestore.rules`) once, after `npx firebase-tools login`, and update `.firebaserc` if you use your own project:
+
+```bash
+npm run deploy:rules
+```
+
+To develop against local emulators instead of a real project (needs Java), run `npm run emulators` in one terminal and `npm run dev:emulator` in another. See [`PLAN-account-sync.md`](./PLAN-account-sync.md) for how sync works.
 
 ## Building for Production
 
@@ -75,6 +97,7 @@ Architecture, specification, and design decisions are documented in:
 - [`SPEC.md`](./SPEC.md) — functional requirements
 - [`ARCHITECTURE.md`](./ARCHITECTURE.md) — technical design, including the Web Audio scheduler pattern
 - [`DESIGN-v2.md`](./DESIGN-v2.md) — visual design language, information architecture, and component patterns (`DESIGN-v1-archive.md` is the superseded original, kept for history)
+- [`PLAN-account-sync.md`](./PLAN-account-sync.md) — how the optional Google sign-in and sync work
 
 These documents are the source of truth for what the app does and how it's built.
 
@@ -86,12 +109,15 @@ If you want to contribute additional bundled exercises, please make sure they ar
 
 ## Privacy
 
-This app is designed to keep your practice data on your device. Specifically:
+This app is designed to keep your practice data on your device unless you choose otherwise. Specifically:
 
-- **All practice data stays in your browser.** Session history, exercise progress, imported exercise sets, and app settings are stored in your browser's local storage (IndexedDB and localStorage). None of this data is sent to any server, ever.
-- **No accounts, no logins, no tracking pixels.** There are no third-party trackers, no advertising scripts, no fingerprinting, no cookies set for tracking purposes.
+- **Without an account, all practice data stays in your browser.** Session history, exercise progress, imported exercise sets, and app settings are stored in your browser's local storage (IndexedDB and localStorage) and are not sent to any server.
+- **Signing in is optional.** If you sign in with Google, your session history (including the timing summary of MIDI-tracked sessions), exercise progress, per-set position and tempos, and imported exercise sets are synced to a Google Firebase (Firestore) database for this app, under your account. Firebase also keeps your Google account's basic profile (name, email address, photo) so it can sign you in. Settings like theme, sound, and your MIDI drum map, and per-hit MIDI logs, stay in the browser.
+- **Only your account can read or write your synced data.** Firestore security rules (`firestore.rules`) limit each signed-in user to their own records. As the administrator of the Firebase project, I could technically access the database through the Firebase console; I don't look at it, and it is never shared or sold.
+- **No tracking pixels.** There are no third-party trackers, no advertising scripts, no fingerprinting, no cookies set for tracking purposes. Google's sign-in only loads when you choose to sign in.
 - **Anonymous usage analytics via Vercel Web Analytics.** The deployed version of the app uses Vercel's built-in analytics to count page views and see roughly where visitors come from (country, referring site, browser). This data is anonymous — no personal identifiers, no cookies, nothing that could identify an individual user. It exists so I can tell whether the app is being used and where the audience is, which is useful for deciding what to build next. You can verify this in Vercel's documentation. If you run the app locally via `npm run dev`, no analytics are collected at all.
-- **Your imported exercise sets are yours alone.** Method-book transcriptions you import via the in-app file picker live only in your browser. They are never uploaded, never shared, never visible to me or anyone else. If you want to share a transcription with a friend who also owns the book, use the in-app export feature — you control where the JSON goes.
+- **Your imported exercise sets are yours alone.** Method-book transcriptions you import via the in-app file picker live in your browser, and in your account only if you sign in. They are never shared or visible to other users. If you want to share a transcription with a friend who also owns the book, use the in-app export feature — you control where the JSON goes.
+- **Deleting synced data.** Deleting a session in the app removes its contents from your account too (a marker remains so other devices delete it as well). To have everything in your account removed, use the feedback link in the app.
 
 ## License
 
