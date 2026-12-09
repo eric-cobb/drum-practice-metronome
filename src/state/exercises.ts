@@ -147,6 +147,18 @@ function writeSetStates(states: Record<string, SetState>): void {
   void enqueue(changed.map((id) => outboxEntry('setState', id, 'put')));
 }
 
+/** Every persisted per-set state, as stored (for sync's upload). */
+export function readStoredSetStates(): Record<string, SetState> {
+  return readSetStates();
+}
+
+/** Persist per-set states that came from the account: no new stamps and no
+ *  outbox entries, since they're already in sync. */
+function writeSyncedSetStates(states: Record<string, SetState>): void {
+  writeLocal(SET_STATES_KEY, JSON.stringify(states));
+  lastWrittenStates = { ...states };
+}
+
 /** Build the default SetState for a freshly-loaded set: position on the first
  *  exercise, tempo at the set default, no sections collapsed. */
 function defaultSetState(set: ExerciseSet): SetState {
@@ -244,6 +256,11 @@ interface ExerciseState {
   deleteSet: (setId: string) => Promise<void>;
   /** Full set data by id from the registry (bundled or user), for the editor. */
   getSet: (setId: string) => LoadedSet | undefined;
+  /** Re-read imported sets after sync changed them. */
+  reloadUserSets: () => Promise<void>;
+  /** Store per-set states merged from the account (sync). The live position
+   *  and tempo aren't moved; they apply the next time the set loads. */
+  applySyncedSetStates: (states: Record<string, SetState>) => void;
 }
 
 // --- Selectors ---------------------------------------------------------------
@@ -636,5 +653,16 @@ export const useExerciseStore = create<ExerciseState>((set, get) => {
     },
 
     getSet: (setId) => REGISTRY[setId],
+
+    reloadUserSets: async () => {
+      const userSets = await loadUserSets();
+      REGISTRY = mergeRegistry(userSets);
+      refreshRegistryState();
+    },
+
+    applySyncedSetStates: (states) => {
+      writeSyncedSetStates(states);
+      set({ setStates: states });
+    },
   };
 });

@@ -26,7 +26,20 @@ export async function enqueue(entries: OutboxEntry[]): Promise<void> {
     await db.syncOutbox.bulkPut(entries);
   } catch (err) {
     console.error('Could not record changes for sync.', err);
+    return;
   }
+  for (const listener of listeners) listener();
+}
+
+type Listener = () => void;
+const listeners = new Set<Listener>();
+
+/** Be told when changes are queued (the sync controller schedules a push).
+ *  Inside a transaction this fires before it commits, so listeners should
+ *  act after a delay, not synchronously. Returns an unsubscribe. */
+export function onEnqueue(listener: Listener): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
 }
 
 export const enqueueOne = (
