@@ -255,3 +255,16 @@ describe('pushing', () => {
     expect(await db.syncOutbox.count()).toBe(0);
   });
 });
+
+describe('local deletes', () => {
+  it('drop the session out of progress here too', async () => {
+    const store = useSessionStore.getState();
+    const id = await store.saveSession(session(90_000));
+    await useProgressStore.getState().record(session(90_000), DEFAULT_BPM);
+    expect(await db.exerciseProgress.get(`${SET}:${EX}`)).toBeDefined();
+
+    await store.remove(id);
+
+    expect(await db.exerciseProgress.get(`${SET}:${EX}`)).toBeUndefined();
+  });
+});

@@ -328,7 +328,9 @@ export async function saveHitLog(log: HitLog): Promise<void> {
 }
 
 /** The per-hit log for a tracked session, if one was saved (SPEC §14). */
-export async function getHitLog(sessionId: number): Promise<HitLog | undefined> {
+export async function getHitLog(
+  sessionId: number,
+): Promise<HitLog | undefined> {
   return db.hitLogs.get(sessionId);
 }
 
@@ -393,11 +395,13 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
   },
 
   remove: async (id) => {
+    let setId: string | undefined;
     await db.transaction(
       'rw',
       [db.sessions, db.hitLogs, db.syncOutbox],
       async () => {
         const row = await db.sessions.get(id);
+        setId = row?.exerciseSetId;
         await db.sessions.delete(id);
         await db.hitLogs.delete(id);
         if (row?.syncId)
@@ -405,6 +409,17 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
       },
     );
     set((state) => ({ sessions: state.sessions.filter((s) => s.id !== id) }));
+    // Progress is derived from the session log, so the deleted session drops
+    // out of it here too, as it does on synced devices. Imported lazily:
+    // both modules import this one.
+    if (setId) {
+      const [{ useExerciseStore }, { rebuildSetProgress }] = await Promise.all([
+        import('./exercises'),
+        import('./progress'),
+      ]);
+      const exerciseSet = useExerciseStore.getState().getSet(setId);
+      if (exerciseSet) await rebuildSetProgress(setId, exerciseSet.defaultBpm);
+    }
   },
 
   updateNotes: async (id, notes) => {
