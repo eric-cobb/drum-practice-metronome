@@ -3,6 +3,8 @@ import { useUiStore } from '../../state/ui';
 import { cn } from '../ui/cn';
 import { DESTINATIONS } from './destinations';
 import { FEEDBACK_URL } from '../../feedback';
+import { useAccountStore } from '../../state/account';
+import { Avatar } from '../Account/Avatar';
 
 /** Desktop left sidebar (DESIGN-v2 §6 "Sidebar"): 64px wide, darkest surface,
  *  a 6px accent strip at the very top, a logo mark, then the four destinations.
@@ -11,6 +13,9 @@ import { FEEDBACK_URL } from '../../feedback';
 export function Sidebar() {
   const activeView = useUiStore((s) => s.activeView);
   const setView = useUiStore((s) => s.setView);
+  const user = useAccountStore((s) =>
+    s.status === 'signed-in' ? s.user : null,
+  );
 
   return (
     <nav
@@ -59,6 +64,19 @@ export function Sidebar() {
         })}
       </ul>
 
+      {/* Signed-in account: a small avatar above Feedback, opening Settings. */}
+      {user && (
+        <button
+          type="button"
+          onClick={() => setView('settings')}
+          title={`Signed in as ${user.name ?? user.email ?? 'you'}`}
+          aria-label="Account settings"
+          className="mx-auto mt-auto flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-fg/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          <Avatar user={user} size={28} />
+        </button>
+      )}
+
       {/* Feedback — pinned to the bottom (mt-auto). An external link (opens the
           Google Form in a new tab), so it's an anchor rather than a view button. */}
       <a
@@ -67,7 +85,8 @@ export function Sidebar() {
         rel="noopener noreferrer"
         title="Send feedback"
         className={cn(
-          'mt-auto flex h-16 w-16 flex-col items-center justify-center gap-1',
+          !user && 'mt-auto',
+          'flex h-16 w-16 flex-col items-center justify-center gap-1',
           'text-fg-muted transition-[background-color] duration-[120ms]',
           'hover:bg-fg/5 hover:text-fg-secondary',
           'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset',

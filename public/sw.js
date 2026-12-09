@@ -3,10 +3,11 @@
 //   • navigations: network-first, falling back to the cached app shell;
 //   • /assets/* (Vite's content-hashed bundles): cache-first — immutable;
 //   • other same-origin GETs (icons, images): stale-while-revalidate.
-// Analytics (/_vercel/*) and cross-origin requests are never cached.
+// Analytics (/_vercel/*), Firebase sign-in pages (/__/*, proxied to Firebase
+// by vercel.json) and cross-origin requests are never cached.
 // Bump CACHE when this file's strategy changes; activation clears old caches.
 
-const CACHE = 'itp-v1';
+const CACHE = 'itp-v2';
 const SHELL = ['/', '/manifest.webmanifest', '/favicon.png', '/icon-192.png'];
 
 self.addEventListener('install', (event) => {
@@ -36,7 +37,12 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin || url.pathname.startsWith('/_vercel/')) return;
+  if (
+    url.origin !== self.location.origin ||
+    url.pathname.startsWith('/_vercel/') ||
+    url.pathname.startsWith('/__/')
+  )
+    return;
 
   if (request.mode === 'navigate') {
     event.respondWith(
