@@ -267,6 +267,30 @@ export async function resetSetProgress(setId: string): Promise<void> {
   );
 }
 
+/** Replace a set's progress rows with ones rebuilt from the session log and
+ *  marks (after sync brought in changes), and refresh the cache if loaded. */
+export async function rebuildSetProgress(
+  setId: string,
+  setDefaultBpm: number,
+): Promise<void> {
+  await db.transaction(
+    'rw',
+    [db.sessions, db.exerciseProgress, db.progressMarks],
+    async () => {
+      const [sessions, marks] = await Promise.all([
+        db.sessions.where('exerciseSetId').equals(setId).toArray(),
+        db.progressMarks.where('setId').equals(setId).toArray(),
+      ]);
+      const rows = rebuildProgress(setId, setDefaultBpm, sessions, marks);
+      await db.exerciseProgress.where('setId').equals(setId).delete();
+      await db.exerciseProgress.bulkPut(Object.values(rows));
+    },
+  );
+  if (useProgressStore.getState().bySet[setId]) {
+    await useProgressStore.getState().loadSet(setId);
+  }
+}
+
 // --- One-time migration to progress marks ------------------------------------
 
 const MARKS_MIGRATED_KEY = 'metronome-progress-marks-migrated';

@@ -6,6 +6,7 @@ import { ConfirmHost } from './components/ConfirmHost';
 import { isAppTempoChange, useExerciseStore } from './state/exercises';
 import { useSessionStore } from './state/sessions';
 import { initAccount } from './state/account';
+import { initSync } from './sync/controller';
 import { migrateProgressMarks, useProgressStore } from './state/progress';
 import { useMetronomeStore } from './state/metronome';
 import { useModeStore } from './state/mode';
@@ -58,6 +59,7 @@ export default function App() {
       );
     initTransport();
     initAccount();
+    initSync();
     initTracking();
     initSessionRecorder();
     const sessionsReady = loadSessions().catch((err) =>

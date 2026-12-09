@@ -1,6 +1,6 @@
 # Plan: Google sign-in and account sync
 
-Status: phase 1 done (PR 13); phase 2 (sign-in) in progress. Written 2026-12-08.
+Status: phases 1-2 done (PRs 13, 14); phase 3 (sync) in review. Written 2026-12-08.
 
 ## Goal
 

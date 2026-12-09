@@ -21,8 +21,20 @@ export interface AccountUser {
   photoURL: string | null;
 }
 
+export type SyncStatus =
+  | 'off' // not signed in
+  | 'syncing'
+  | 'synced'
+  | 'offline' // will sync when the connection is back
+  | 'error'
+  | 'other-account'; // this browser's data belongs to another account
+
 interface AccountState {
   status: AccountStatus;
+  sync: SyncStatus;
+  /** When the last sync pass finished (epoch ms). */
+  lastSyncedAt: number | null;
+  syncError: string | null;
   user: AccountUser | null;
   /** The last sign-in problem worth showing, or null. */
   error: string | null;
@@ -104,6 +116,9 @@ export const useAccountStore = create<AccountState>((set) => ({
   status: accountsAvailable ? 'signed-out' : 'unavailable',
   user: null,
   error: null,
+  sync: 'off',
+  lastSyncedAt: null,
+  syncError: null,
 
   signIn: async () => {
     if (!accountsAvailable) return;

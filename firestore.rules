@@ -1,0 +1,30 @@
+rules_version = '2';
+
+// InThePocket account sync (PLAN-account-sync.md). Each signed-in user can
+// read and write only their own records, under users/{uid}/. Records are
+// never deleted (deletes are tombstones), so delete is not allowed.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/{kind}/{key} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function knownKind() {
+        return kind in ['sessions', 'setStates', 'userSets', 'progressMarks'];
+      }
+      function validRecord() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['payload', 'deleted', 'updatedAt', 'serverUpdatedAt'])
+          && d.deleted is bool
+          && d.updatedAt is number
+          && d.serverUpdatedAt == request.time
+          && ((d.deleted && d.payload == null)
+            || (!d.deleted && d.payload is string && d.payload.size() < 900000));
+      }
+
+      allow read: if isOwner() && knownKind();
+      allow create, update: if isOwner() && knownKind() && validRecord();
+      allow delete: if false;
+    }
+  }
+}

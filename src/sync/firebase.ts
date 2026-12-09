@@ -12,6 +12,10 @@ export interface FirebaseHandles {
   authModule: typeof import('firebase/auth');
 }
 
+/** Local development against the Firebase emulators (`npm run emulators`)
+ *  instead of the real project. */
+export const useEmulators = import.meta.env.VITE_FIREBASE_EMULATORS === '1';
+
 let loading: Promise<FirebaseHandles> | null = null;
 
 export function loadFirebase(): Promise<FirebaseHandles> {
@@ -35,6 +39,11 @@ export function loadFirebase(): Promise<FirebaseHandles> {
         authModule.browserLocalPersistence,
       ],
     });
+    if (useEmulators) {
+      authModule.connectAuthEmulator(auth, 'http://127.0.0.1:9099', {
+        disableWarnings: true,
+      });
+    }
     return { app, auth, authModule };
   })();
   // Allow a retry after a failed download (offline, say).

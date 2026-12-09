@@ -1,5 +1,8 @@
-import { LoaderCircle } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { CircleAlert, CircleCheck, CloudOff, LoaderCircle } from 'lucide-react';
 import { useAccountStore } from '../../state/account';
+import { syncNow } from '../../sync/controller';
+import { formatRelative } from '../History/format';
 import { Avatar } from '../Account/Avatar';
 import { Button } from '../ui';
 import { Section } from './SettingsRow';
@@ -28,12 +31,59 @@ function GoogleMark() {
   );
 }
 
+/** "Synced 2m ago" and friends, refreshed every half minute. */
+function SyncLine() {
+  const sync = useAccountStore((s) => s.sync);
+  const lastSyncedAt = useAccountStore((s) => s.lastSyncedAt);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(id);
+  }, []);
+  useEffect(() => setNow(Date.now()), [lastSyncedAt]);
+
+  const icon = { size: 13, strokeWidth: 1.75, 'aria-hidden': true } as const;
+  switch (sync) {
+    case 'syncing':
+      return (
+        <>
+          <LoaderCircle {...icon} className="animate-spin" /> Syncing…
+        </>
+      );
+    case 'synced':
+      return (
+        <>
+          <CircleCheck {...icon} className="text-accent-text" /> Synced{' '}
+          {lastSyncedAt ? formatRelative(lastSyncedAt, now) : ''}
+        </>
+      );
+    case 'offline':
+      return (
+        <>
+          <CloudOff {...icon} /> Offline. Changes will sync when you're back
+          online.
+        </>
+      );
+    case 'error':
+    case 'other-account':
+      return (
+        <>
+          <CircleAlert {...icon} className="text-danger-text" /> Not synced
+        </>
+      );
+    default:
+      return null;
+  }
+}
+
 /** Settings → Account (PLAN-account-sync.md). Hidden in builds without a
  *  Firebase config, where the app is local-only. */
 export function AccountSection() {
   const status = useAccountStore((s) => s.status);
   const user = useAccountStore((s) => s.user);
   const error = useAccountStore((s) => s.error);
+  const sync = useAccountStore((s) => s.sync);
+  const syncError = useAccountStore((s) => s.syncError);
   const signIn = useAccountStore((s) => s.signIn);
   const signOut = useAccountStore((s) => s.signOut);
 
@@ -53,17 +103,35 @@ export function AccountSection() {
                 {user.name && user.email && (
                   <p className="truncate text-xs text-fg-muted">{user.email}</p>
                 )}
+                <p
+                  className="mt-1 flex items-center gap-1.5 text-xs tabular-nums text-fg-secondary"
+                  aria-live="polite"
+                >
+                  <SyncLine />
+                </p>
               </div>
             </div>
-            <Button variant="ghost" size="sm" onClick={() => void signOut()}>
-              Sign out
-            </Button>
+            <div className="flex shrink-0 gap-1">
+              {(sync === 'error' || sync === 'offline') && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => void syncNow()}
+                >
+                  Sync now
+                </Button>
+              )}
+              <Button variant="ghost" size="sm" onClick={() => void signOut()}>
+                Sign out
+              </Button>
+            </div>
           </>
         ) : (
           <>
             <p className="text-sm text-fg-secondary">
               Sign in to keep your practice history and progress with your
-              Google account, across browsers and devices.
+              Google account, across browsers and devices. What's already in
+              this browser is added to your account.
             </p>
             <Button
               variant="secondary"
@@ -87,9 +155,9 @@ export function AccountSection() {
           </>
         )}
       </div>
-      {error && (
+      {(error ?? (status === 'signed-in' ? syncError : null)) && (
         <p role="alert" className="text-xs text-danger-text">
-          {error}
+          {error ?? syncError}
         </p>
       )}
     </Section>
