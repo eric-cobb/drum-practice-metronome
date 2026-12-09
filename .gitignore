@@ -53,3 +53,6 @@ dev-data/
 
 # Optional: backup session exports during testing
 metronome-sessions-*.json
+
+# Firebase emulator logs
+*-debug.log
