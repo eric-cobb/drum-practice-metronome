@@ -65,6 +65,14 @@ The `accent` type covers both beat 1 of each bar and any accented pattern note. 
 
 Ghost notes do not affect click playback — the click stays uniform whether a pattern note is ghosted or not. Ghost notation is a visual cue for the player.
 
+### Exercise preview ("Hear it")
+
+`src/audio/preview.ts` plays an exercise with drum voices so the user can hear it before practicing. It is deliberately not part of the scheduler: it shares the `AudioContext` but never counts reps, logs a session, publishes grid ticks or changes metronome settings, and it stops as soon as the metronome starts or the view or exercise changes.
+
+- `previewPattern.ts` (pure, tested) expands the pattern into timed strokes: accents, ghosts, flam/drag/ruff grace notes before the beat, buzz bounces, hi-hat chokes.
+- The whole preview (about 5 seconds) is scheduled up front on the audio clock into one output gain, so stopping is a short fade of that gain.
+- `drumKit.ts` makes the sounds. Everything goes through `playDrum`, so the synthesized voices can be swapped for samples there.
+
 ### Mute behavior
 
 The scheduler always advances counters and emits the play-time `note` event. During a muted bar, it skips the click but the event still fires (so the visual indicator and notation cursor still update).

@@ -10,6 +10,7 @@ import {
   goToPrevious,
 } from '../audio/transport';
 import { resetReps } from '../audio/scheduler';
+import { stopPreview } from '../audio/preview';
 import { useTourStore } from '../state/tour';
 
 /** True when focus is in a field where typing should win over shortcuts. */
@@ -93,6 +94,7 @@ export function useKeyboardShortcuts(): void {
           if (typing) return;
           // Let an open popover/modal handle Escape (close itself) first.
           if (document.querySelector('[role="dialog"]')) return;
+          stopPreview();
           discard();
           break;
         default:
