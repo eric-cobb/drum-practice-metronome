@@ -13,6 +13,7 @@ import { useModeStore } from '../state/mode';
 import { useExerciseStore, selectCurrentExercise } from '../state/exercises';
 import { useSessionStore, saveHitLog } from '../state/sessions';
 import { useProgressStore } from '../state/progress';
+import { ladderPlan } from './ladder';
 import { onSchedulerEvent } from './scheduler';
 import { cancelTracking, finishTracking } from '../tracking/tracker';
 import { packHits } from '../tracking/hitLog';
@@ -56,6 +57,15 @@ function begin(): void {
     dropoutConfig: mode === 'free' ? m.dropout : null,
     rampConfig: mode === 'free' ? m.ramp : null,
   };
+
+  // A ladder counts steps as reps, so stopping partway still logs what was done.
+  const ladder = mode === 'free' ? ladderPlan(m.ladder, m.timeSignature) : null;
+  if (ladder) {
+    base.exerciseName = m.freeSessionLabel.trim() || 'Subdivision ladder';
+    base.barsPerRep = ladder.config.bars;
+    base.targetReps = ladder.steps.length;
+    base.ladderConfig = ladder.config;
+  }
 
   if (mode === 'exercise') {
     const ex = useExerciseStore.getState();

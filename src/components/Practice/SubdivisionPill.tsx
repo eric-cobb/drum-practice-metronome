@@ -1,5 +1,6 @@
 import { useMetronomeStore } from '../../state/metronome';
 import { SUBDIVISION_LABELS, SUBDIVISION_ORDER } from '../../types';
+import { useLadderPlan } from './useLadderPlan';
 import { Popover, cn } from '../ui';
 import { ConfigPill } from './ConfigPill';
 
@@ -7,6 +8,10 @@ import { ConfigPill } from './ConfigPill';
 export function SubdivisionPill() {
   const subdivision = useMetronomeStore((s) => s.subdivision);
   const setSubdivision = useMetronomeStore((s) => s.setSubdivision);
+  const ladder = useLadderPlan();
+
+  // The ladder chooses the subdivision, step by step.
+  if (ladder) return <ConfigPill label="Subdivision" value="Ladder" disabled />;
 
   return (
     <Popover

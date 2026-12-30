@@ -36,6 +36,7 @@ function captureMetronomeConfig(): MetronomeConfig {
     accentPattern: s.accentPattern,
     dropout: s.dropout,
     ramp: s.ramp,
+    ladder: s.ladder,
   };
 }
 
@@ -57,10 +58,11 @@ export const useModeStore = create<ModeState>((set, get) => ({
     if (mode === 'exercise') {
       set({ freeSnapshot: captureMetronomeConfig() });
       useExerciseStore.getState().applyCurrentToMetronome();
-      // Dropout and ramp are Free-mode only (SPEC §5/§6); force them off in
+      // Dropout, ramp and ladder are Free-mode only (SPEC §5–6a); force them off in
       // Exercise mode (restored from the snapshot on return to Free).
       useMetronomeStore.getState().setDropout(null);
       useMetronomeStore.getState().setRamp(null);
+      useMetronomeStore.getState().setLadder(null);
     } else {
       const snapshot = get().freeSnapshot;
       // Mode is still 'exercise' at this point; mark this as the app's own

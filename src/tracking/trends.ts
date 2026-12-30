@@ -4,6 +4,7 @@
 // baseline is the 28 days before that.
 
 import type { Session } from '../types';
+import { LADDER_RUNG_LABELS } from '../types';
 import { sessionLabel } from '../state/sessions';
 import type { PerformanceSummary } from './types';
 
@@ -247,6 +248,9 @@ export function weeklyReport(sessions: Session[], now: number): WeeklyReport {
   };
 }
 
+/** Ladder sessions break timing down by subdivision, not beat position. */
+const LADDER_LABELS = new Set(Object.values(LADDER_RUNG_LABELS));
+
 /** The single biggest timing habit across an item's recent sessions, e.g.
  *  "You drag the “&” by 14 ms". Null when nothing stands out. */
 export function problemSpot(
@@ -279,7 +283,13 @@ export function problemSpot(
   }
   if (!worst || Math.abs(worst.mean) < 8) return null;
   const ms = Math.round(Math.abs(worst.mean));
-  const where = worst.label === '1' ? 'the beat' : `the “${worst.label}”`;
+  const { label } = worst;
+  const where =
+    label === '1'
+      ? 'the beat'
+      : LADDER_LABELS.has(label)
+        ? `${label.toLowerCase()}s`
+        : `the “${label}”`;
   return `You ${worst.mean > 0 ? 'drag' : 'rush'} ${where} by ${ms} ms on average.`;
 }
 

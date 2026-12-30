@@ -32,6 +32,15 @@ import {
   RANDOM_DROPOUT_INITIAL,
   type RandomDropoutState,
 } from './dropout';
+import {
+  ladderAt,
+  ladderClick,
+  ladderNoteAt,
+  ladderPlan,
+  ladderTicksPerPulse,
+  type LadderPlan,
+} from './ladder';
+import type { LadderRung, Subdivision } from '../types';
 import { rampSteps, rampBpmForSteps, rampReachedEnd } from './ramp';
 import {
   advancePosition,
@@ -88,6 +97,8 @@ export interface GridTick {
   subInPulse: number;
   subsPerPulse: number;
   interval: number;
+  /** The subdivision-ladder step being played, if any (SPEC §6a). */
+  rung?: LadderRung;
 }
 type GridListener = (tick: GridTick) => void;
 const gridListeners = new Set<GridListener>();
@@ -245,6 +256,19 @@ function ensureVisibilityHandler(): void {
   });
 }
 
+/** The ladder being played, or null (SPEC §6a). Its settings are locked while
+ *  playing, so this is stable for a session. */
+function activeLadder(): LadderPlan | null {
+  const { ladder, timeSignature } = useMetronomeStore.getState();
+  return ladderPlan(ladder, timeSignature);
+}
+
+/** Count-in grid: the session's own subdivision, or plain quarters into a
+ *  ladder, which has no single one. */
+function leadInSubdivision(): Subdivision {
+  return activeLadder() ? 'quarter' : useMetronomeStore.getState().subdivision;
+}
+
 /** Publish the current main-phase position (and, on a downbeat, the rep) to the
  *  store at play time. The rep only changes on downbeats; updating there avoids
  *  redundant writes. */
@@ -252,7 +276,10 @@ function publishPosition(time: number): void {
   const { pulseInBar, barCount } = position;
   const onDownbeat = isDownbeat(position);
   const barsPerRep = useMetronomeStore.getState().barsPerRep;
-  const rep = currentRep(barCount, barsPerRep);
+  const ladder = activeLadder();
+  const rep = ladder
+    ? ladderAt(ladder, barCount).stepNumber
+    : currentRep(barCount, barsPerRep);
 
   atPlayTime(time, () => {
     if (!useMetronomeStore.getState().isPlaying) return;
@@ -265,6 +292,11 @@ function publishPosition(time: number): void {
  *  position (store, main beats only) and the note highlight (event, every
  *  subdivision). */
 function scheduleMainTick(time: number): void {
+  const ladder = activeLadder();
+  if (ladder) {
+    scheduleLadderTick(time, ladder);
+    return;
+  }
   const ctx = getAudioContext();
   const { subdivision, timeSignature, accentPattern, barsPerRep, bpm } =
     useMetronomeStore.getState();
@@ -320,6 +352,51 @@ function scheduleMainTick(time: number): void {
   });
 }
 
+/** scheduleMainTick for a subdivision ladder: the step decides which ticks hold
+ *  a note and which are accented. */
+function scheduleLadderTick(time: number, plan: LadderPlan): void {
+  const { accentPattern, bpm } = useMetronomeStore.getState();
+  const { pulseInBar, subTickInPulse, barCount } = position;
+  const at = ladderAt(plan, barCount);
+  const { rung } = at.step;
+
+  refreshDropoutForBar(barCount);
+  const click = ladderClick(
+    plan,
+    at,
+    pulseInBar,
+    subTickInPulse,
+    accentPattern,
+  );
+  if (click && !dropoutMuted) playClick(getAudioContext(), time, click);
+  if (isMainBeat(position)) publishPosition(time);
+
+  const note = ladderNoteAt(rung, pulseInBar, subTickInPulse);
+  if (!note) return;
+  const ticksPerPulse = ladderTicksPerPulse(rung);
+  const ticksPerNote = rung === 'quarterTriplet' ? 2 : 1;
+  gridListeners.forEach((l) =>
+    l({
+      time,
+      barIndex: at.barInStep,
+      noteIndex: note.noteIndex,
+      barCount,
+      subInPulse: subTickInPulse,
+      subsPerPulse: ticksPerPulse,
+      interval: (60 / bpm / ticksPerPulse) * ticksPerNote,
+      rung,
+    }),
+  );
+  atPlayTime(time, () => {
+    if (!useMetronomeStore.getState().isPlaying) return;
+    emit({
+      type: 'note',
+      barIndex: at.barInStep,
+      noteIndexInBar: note.noteIndex,
+    });
+  });
+}
+
 /** Schedule one lead-in tick at `time`. The lead-in clicks the exercise's own
  *  subdivision grid — a click on every subdivision, the felt pulse accented and
  *  each bar's downbeat extra-accented — so it flows seamlessly into the exercise
@@ -328,10 +405,10 @@ function scheduleMainTick(time: number): void {
  *  each felt pulse the beat indicator pulses and the count display updates. */
 function scheduleLeadInTick(time: number): void {
   const ctx = getAudioContext();
-  const { subdivision, timeSignature } = useMetronomeStore.getState();
+  const { timeSignature } = useMetronomeStore.getState();
   const { pulsesPerBar, isCompound } = getBeatGrouping(timeSignature);
   const subsPerPulse = subdivisionsPerPulse(
-    subdivision,
+    leadInSubdivision(),
     isCompound,
     timeSignature.denominator,
   );
@@ -361,11 +438,10 @@ function scheduleLeadInTick(time: number): void {
 function advanceMain(): void {
   const { bpm, subdivision, timeSignature } = useMetronomeStore.getState();
   const { pulsesPerBar, isCompound } = getBeatGrouping(timeSignature);
-  const subsPerPulse = subdivisionsPerPulse(
-    subdivision,
-    isCompound,
-    timeSignature.denominator,
-  );
+  const ladder = activeLadder();
+  const subsPerPulse = ladder
+    ? ladderTicksPerPulse(ladderAt(ladder, position.barCount).step.rung)
+    : subdivisionsPerPulse(subdivision, isCompound, timeSignature.denominator);
 
   nextNoteTime += 60 / bpm / subsPerPulse;
   position = advancePosition(position, subsPerPulse, pulsesPerBar);
@@ -398,10 +474,10 @@ function processTick(): boolean {
   if (leadInDone < leadInTotal) {
     scheduleLeadInTick(nextNoteTime);
     leadInDone += 1;
-    const { bpm, subdivision, timeSignature } = useMetronomeStore.getState();
+    const { bpm, timeSignature } = useMetronomeStore.getState();
     const { isCompound } = getBeatGrouping(timeSignature);
     const subsPerPulse = subdivisionsPerPulse(
-      subdivision,
+      leadInSubdivision(),
       isCompound,
       timeSignature.denominator,
     );
@@ -423,9 +499,13 @@ function processTick(): boolean {
   const { autoStop, barsPerRep, targetReps, ramp } =
     useMetronomeStore.getState();
   if (isDownbeat(position)) {
+    const ladder = activeLadder();
     // Whichever stop condition hits first ends the session (SPEC §6).
     const repTargetHit =
-      autoStop && isTargetReached(position.barCount, barsPerRep, targetReps);
+      autoStop &&
+      (ladder
+        ? position.barCount >= ladder.totalBars
+        : isTargetReached(position.barCount, barsPerRep, targetReps));
     const rampEndHit = ramp !== null && ramp.autoStopAtEnd && rampAtEnd;
     if (repTargetHit || rampEndHit) {
       finishAt(nextNoteTime);
@@ -471,10 +551,10 @@ export async function startMetronome(opts?: {
 
   const leadInBars = opts?.leadInBars ?? 0;
   if (leadInBars > 0) {
-    const { subdivision, timeSignature } = useMetronomeStore.getState();
+    const { timeSignature } = useMetronomeStore.getState();
     const { pulsesPerBar, isCompound } = getBeatGrouping(timeSignature);
     const subsPerPulse = subdivisionsPerPulse(
-      subdivision,
+      leadInSubdivision(),
       isCompound,
       timeSignature.denominator,
     );

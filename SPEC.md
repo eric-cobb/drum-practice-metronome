@@ -167,6 +167,25 @@ Two modes, mutually exclusive, plus "off".
 
 In Exercise mode, the ramp can be enabled to push each exercise upward in tempo across reps, but the ramp resets to start BPM when advancing to the next exercise. Disabled by default in Exercise mode.
 
+## 6a. Subdivision Ladder (Free mode only)
+
+The tempo stays fixed while the note rate climbs through the subdivisions and back down: quarters, quarter triplets, 8ths, 8th triplets, 16ths, 16th triplets. It trains time as much as technique.
+
+- **Steps**: any subset of the six subdivisions, always slowest to fastest. **Come back down** (default ON) replays them in reverse after the top one.
+- **Sticking**: singles, doubles, paradiddles. With more than one, the whole ladder is played for each in turn. The sticking runs across bar lines and restarts at each step.
+- **Bars per step**: default 4, range 1–32.
+- **Accents**:
+  - *Beats* (default): the per-beat accents from §1.
+  - *Moving*: the accent sits on the first note of each group, then shifts one note later every N bars until it has been on all of them. N is the bars setting, so a step's length is N × its notes per group.
+  - *Custom*: accented notes chosen separately for each subdivision.
+  - Quarters have no notes between beats and always use *Beats*.
+- The beat always clicks, so off-beat accents and quarter triplets (three notes over two beats) are heard against it.
+- Needs a quarter-note beat (x/4). Quarter triplets also need an even number of beats per bar and are skipped otherwise.
+- The rep counter counts steps. Auto-stop ends after the last step; with it off the ladder repeats. Sessions are logged with steps as reps, so stopping partway still records the finished steps.
+- Mutually exclusive with the tempo ramp. Click dropout works as usual. The count-in is plain quarters.
+- MIDI timing is broken down by subdivision instead of by beat position.
+- Settings are remembered in localStorage; the ladder itself starts off.
+
 ## 7. Exercise Mode
 
 ### Exercise set loading
