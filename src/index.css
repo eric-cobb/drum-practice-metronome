@@ -523,6 +523,35 @@ body,
   fill: var(--stick-l);
 }
 
+/* Subdivision ladder: one sticking letter per note, accent mark above. The
+   current note is marked with data-active straight on the DOM (LadderNow). */
+.ladder-note {
+  display: flex;
+  width: 1.1rem;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 4px;
+  padding-bottom: 2px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.ladder-accent {
+  height: 0.9rem;
+  font-size: 0.8rem;
+  line-height: 0.9rem;
+}
+.sticking-colors .ladder-note[data-hand='R'] {
+  color: var(--stick-r);
+}
+.sticking-colors .ladder-note[data-hand='L'] {
+  color: var(--stick-l);
+}
+.ladder-note[data-active],
+.sticking-colors .ladder-note[data-active] {
+  background: color-mix(in srgb, var(--notation-active) 28%, transparent);
+  color: var(--notation-active-text);
+}
+
 /* MIDI hit verdicts on the notehead + stem (Notation.tsx toggles the class when
    a hit is scored; cleared just before that note comes round again). Wins over
    the playhead color so the verdict shows the moment you hit. */

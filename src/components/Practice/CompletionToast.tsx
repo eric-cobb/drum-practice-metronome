@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
+import { ladderPlan } from '../../audio/ladder';
 import { onSchedulerEvent } from '../../audio/scheduler';
 import { useMetronomeStore } from '../../state/metronome';
 import { useModeStore } from '../../state/mode';
@@ -64,7 +65,9 @@ export function CompletionToast() {
       }
       if (event.type !== 'complete') return;
 
-      const { bpm, targetReps } = useMetronomeStore.getState();
+      const { bpm, targetReps, ladder, timeSignature } =
+        useMetronomeStore.getState();
+      const steps = ladderPlan(ladder, timeSignature)?.steps.length;
       const exercise = useModeStore.getState().mode === 'exercise';
       const ex = useExerciseStore.getState();
       const current = selectCurrentExercise(ex);
@@ -78,8 +81,12 @@ export function CompletionToast() {
           ? 'Set complete'
           : exercise && current
             ? `${current.name} done`
-            : 'Session complete',
-        detail: `${targetReps} reps at ${bpm} bpm`,
+            : steps
+              ? 'Ladder complete'
+              : 'Session complete',
+        detail: steps
+          ? `${steps} step${steps === 1 ? '' : 's'} at ${bpm} bpm`
+          : `${targetReps} reps at ${bpm} bpm`,
         timing: timingLine(),
       });
       timers.current.push(

@@ -2,7 +2,7 @@
 // offsets are milliseconds, positive = late (dragging), negative = early
 // (rushing).
 
-import type { Voice, Ornament } from '../types';
+import type { LadderRung, Ornament, Voice } from '../types';
 
 /** What a slot expects in pattern mode. An empty `families` list is a rest. */
 export interface ExpectedNotes {
@@ -27,6 +27,8 @@ export interface GridSlot {
   interval: number;
   /** Pattern mode: what should be played here. Null = grid mode (anything). */
   expected: ExpectedNotes | null;
+  /** Subdivision-ladder step this slot belongs to (SPEC §6a). */
+  rung?: LadderRung;
 }
 
 export interface HitInput {

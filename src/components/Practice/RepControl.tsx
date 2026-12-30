@@ -5,6 +5,7 @@ import {
   TARGET_REPS_MIN,
   TARGET_REPS_MAX,
 } from '../../state/metronome';
+import { useLadderPlan } from './useLadderPlan';
 import { Popover, Stepper, Toggle, cn } from '../ui';
 
 /** Rep-counter config dropdown (available only when stopped). Bars-per-rep is
@@ -17,6 +18,19 @@ function RepPopoverBody({ showBarsPerRep }: { showBarsPerRep: boolean }) {
   const setBarsPerRep = useMetronomeStore((s) => s.setBarsPerRep);
   const setTargetReps = useMetronomeStore((s) => s.setTargetReps);
   const setAutoStop = useMetronomeStore((s) => s.setAutoStop);
+
+  // A ladder sets its own length; all that's left is whether it repeats.
+  if (useLadderPlan()) {
+    return (
+      <div className="w-60">
+        <Toggle
+          label="Stop after the last step"
+          checked={autoStop}
+          onChange={setAutoStop}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="flex w-60 flex-col gap-3">
@@ -60,7 +74,9 @@ export function RepControl({
 }: RepControlProps) {
   const isPlaying = useMetronomeStore((s) => s.isPlaying);
   const currentRep = useMetronomeStore((s) => s.currentRep);
-  const targetReps = useMetronomeStore((s) => s.targetReps);
+  const reps = useMetronomeStore((s) => s.targetReps);
+  const ladder = useLadderPlan();
+  const targetReps = ladder?.steps.length ?? reps;
   const compact = variant === 'compact';
   const size = compact
     ? 'text-[27px]'
@@ -94,7 +110,7 @@ export function RepControl({
           )}
           role="status"
           aria-live="polite"
-          aria-label={`Rep ${currentRep} of ${targetReps}`}
+          aria-label={`${ladder ? 'Step' : 'Rep'} ${currentRep} of ${targetReps}`}
         >
           {value}
         </div>
@@ -129,7 +145,7 @@ export function RepControl({
           compact ? 'text-[0.6rem]' : 'text-xs',
         )}
       >
-        reps
+        {ladder ? 'steps' : 'reps'}
       </span>
     </div>
   );

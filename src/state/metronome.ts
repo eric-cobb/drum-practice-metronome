@@ -8,6 +8,7 @@ import { create } from 'zustand';
 import type {
   Denominator,
   DropoutConfig,
+  LadderConfig,
   MetronomeConfig,
   RampConfig,
   Subdivision,
@@ -90,6 +91,10 @@ interface MetronomeState {
   // dropout. When active, playback starts at ramp.startBpm.
   ramp: RampConfig | null;
 
+  // Free-mode subdivision ladder (SPEC §6a); null = off. Its steps replace
+  // `subdivision` and the rep counter's bars and target. The point is a fixed
+  // tempo, so turning on the ladder or the ramp turns the other one off.
+  ladder: LadderConfig | null;
 
   // Rep counter (SPEC §2)
   barsPerRep: number;
@@ -127,6 +132,7 @@ interface MetronomeState {
   toggleAccent: (beatIndex: number) => void;
   setDropout: (dropout: DropoutConfig | null) => void;
   setRamp: (ramp: RampConfig | null) => void;
+  setLadder: (ladder: LadderConfig | null) => void;
 
   // Rep-counter actions
   setBarsPerRep: (barsPerRep: number) => void;
@@ -161,6 +167,7 @@ export const useMetronomeStore = create<MetronomeState>((set, get) => ({
   accentPattern: patternForTimeSignature(INITIAL_TIME_SIGNATURE, []),
   dropout: null,
   ramp: null,
+  ladder: null,
 
   barsPerRep: 2,
   targetReps: 20,
@@ -231,7 +238,9 @@ export const useMetronomeStore = create<MetronomeState>((set, get) => ({
 
   setDropout: (dropout) => set({ dropout }),
 
-  setRamp: (ramp) => set({ ramp }),
+  setRamp: (ramp) => set(ramp ? { ramp, ladder: null } : { ramp }),
+
+  setLadder: (ladder) => set(ladder ? { ladder, ramp: null } : { ladder }),
 
   toggleAccent: (beatIndex) =>
     set((state) => {
@@ -305,6 +314,9 @@ export const useMetronomeStore = create<MetronomeState>((set, get) => ({
       }
       if (config.ramp !== undefined) {
         next.ramp = config.ramp;
+      }
+      if (config.ladder !== undefined) {
+        next.ladder = config.ladder;
       }
       return next;
     }),

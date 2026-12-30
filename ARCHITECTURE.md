@@ -89,6 +89,10 @@ When the user pauses, call `audioContext.suspend()`. The context time freezes, s
 
 When the ramp adjusts BPM, the next scheduled click recalculates its interval from the new BPM. Already-scheduled clicks in the lookahead window play at the old BPM — this creates a smooth 1-bar transition rather than an abrupt shift.
 
+### Subdivision ladder (SPEC §6a)
+
+`src/audio/ladder.ts` is pure: it turns a `LadderConfig` into a list of steps, and answers which step a bar belongs to and what clicks on a given tick. The scheduler asks it on every tick (the plan is memoized), so the store's `subdivision` is never overwritten. Quarter triplets run on the 8th-triplet grid and sound every other tick, because the scheduler needs a whole number of ticks per beat. `note` events and MIDI grid ticks are published only for ticks that hold a note.
+
 ## Notation Rendering (VexFlow)
 
 ### Library

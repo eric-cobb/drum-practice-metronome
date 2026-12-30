@@ -2,7 +2,11 @@ import { useState } from 'react';
 import { Diamond } from 'lucide-react';
 import { useSessionStore, sessionLabel } from '../../state/sessions';
 import { askConfirm } from '../../state/confirm';
-import { SUBDIVISION_LABELS, type Session } from '../../types';
+import {
+  LADDER_RUNG_LABELS,
+  SUBDIVISION_LABELS,
+  type Session,
+} from '../../types';
 import { Button } from '../ui';
 import { feel, formatDuration, formatExact, formatRelative } from './format';
 import type { PerformanceSummary } from '../../tracking/types';
@@ -134,9 +138,28 @@ export function SessionRow({
                   'Time sig',
                   `${session.timeSignature.numerator}/${session.timeSignature.denominator}`,
                 ],
-                ['Subdivision', SUBDIVISION_LABELS[session.subdivision]],
-                ['Bars/rep', `${session.barsPerRep}`],
-                ['Reps', `${session.repsCompleted} / ${session.targetReps}`],
+                ...(session.ladderConfig
+                  ? [
+                      [
+                        'Ladder',
+                        session.ladderConfig.rungs
+                          .map((r) => LADDER_RUNG_LABELS[r])
+                          .join(', '),
+                      ],
+                      ['Sticking', session.ladderConfig.stickings.join(', ')],
+                      [
+                        'Steps',
+                        `${session.repsCompleted} / ${session.targetReps}`,
+                      ],
+                    ]
+                  : [
+                      ['Subdivision', SUBDIVISION_LABELS[session.subdivision]],
+                      ['Bars/rep', `${session.barsPerRep}`],
+                      [
+                        'Reps',
+                        `${session.repsCompleted} / ${session.targetReps}`,
+                      ],
+                    ]),
                 ['Completed', session.completed ? 'Yes' : 'No'],
                 ['When', formatExact(session.startTime)],
               ] as [string, string][]
@@ -148,7 +171,10 @@ export function SessionRow({
             ))}
           </dl>
           {session.performance && (
-            <PerformanceDetails p={session.performance} />
+            <PerformanceDetails
+              p={session.performance}
+              bySubdivision={session.ladderConfig !== undefined}
+            />
           )}
           <label className="flex flex-col gap-1 text-sm">
             <span className="text-xs font-medium text-fg-tertiary">Notes</span>
@@ -176,7 +202,13 @@ export function SessionRow({
 }
 
 /** Expanded-row timing block for a MIDI-tracked session (SPEC §14). */
-function PerformanceDetails({ p }: { p: PerformanceSummary }) {
+function PerformanceDetails({
+  p,
+  bySubdivision,
+}: {
+  p: PerformanceSummary;
+  bySubdivision: boolean;
+}) {
   const rows: [string, string][] = [
     ['In the pocket', `${p.pocketPct}%`],
     ['Consistency', `±${p.sdOffsetMs} ms`],
@@ -214,7 +246,7 @@ function PerformanceDetails({ p }: { p: PerformanceSummary }) {
       </dl>
       {spots.length > 1 && (
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] tabular-nums text-fg-tertiary">
-          <span>By beat position:</span>
+          <span>{bySubdivision ? 'By subdivision:' : 'By beat position:'}</span>
           {spots.map((b) => (
             <span key={b.label}>
               <span className="font-medium text-fg-secondary">{b.label}</span>{' '}

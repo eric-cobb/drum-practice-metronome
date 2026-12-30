@@ -280,6 +280,8 @@ export interface MetronomeConfig {
   dropout?: DropoutConfig | null;
   /** Free-mode tempo ramp (SPEC §6); same Free↔Exercise snapshot treatment. */
   ramp?: RampConfig | null;
+  /** Free-mode subdivision ladder (SPEC §6a); same snapshot treatment. */
+  ladder?: LadderConfig | null;
 }
 
 // --- Dropout / ramp config (SPEC §5, §6) -------------------------------------
@@ -305,6 +307,49 @@ export interface RampConfig {
     | { type: 'reps'; everyN: number }
     | { type: 'seconds'; everyN: number };
   autoStopAtEnd: boolean;
+}
+
+// --- Subdivision ladder (SPEC §6a) -------------------------------------------
+
+/** One step's note rate. Quarter triplets exist only here: they span two beats,
+ *  which the regular subdivision grid can't express. */
+export type LadderRung = Subdivision | 'quarterTriplet';
+
+/** Slowest to fastest: the way up the ladder. */
+export const LADDER_RUNGS: readonly LadderRung[] = [
+  'quarter',
+  'quarterTriplet',
+  'eighth',
+  'eighthTriplet',
+  'sixteenth',
+  'sixteenthTriplet',
+];
+
+export const LADDER_RUNG_LABELS: Record<LadderRung, string> = {
+  ...SUBDIVISION_LABELS,
+  quarterTriplet: 'Quarter triplet',
+};
+
+export type LadderSticking = 'singles' | 'doubles' | 'paradiddles';
+export const LADDER_STICKINGS: readonly LadderSticking[] = [
+  'singles',
+  'doubles',
+  'paradiddles',
+];
+
+export interface LadderConfig {
+  rungs: LadderRung[];
+  /** Bars per step, or per accent position when the accent moves. */
+  bars: number;
+  /** Come back down after the top step. */
+  down: boolean;
+  /** The whole ladder is played once per sticking, in this order. */
+  stickings: LadderSticking[];
+  /** beat = the Accents card; move = one note position after another;
+   *  custom = the notes chosen in `custom`. */
+  accent: 'beat' | 'move' | 'custom';
+  /** Accented notes within a group, per step. Missing = the first note. */
+  custom: Partial<Record<LadderRung, boolean[]>>;
 }
 
 // --- Session log (SPEC §4) ---------------------------------------------------
@@ -344,6 +389,8 @@ export interface Session {
   repsCompleted: number;
   dropoutConfig: DropoutConfig | null;
   rampConfig: RampConfig | null;
+  /** Set when the session was a subdivision ladder; its reps are steps. */
+  ladderConfig?: LadderConfig;
   completed: boolean; // true if the rep target was hit
   notes: string; // retrospective, edited from the log
   /** MIDI performance summary (SPEC §14); absent when no kit was tracked. */

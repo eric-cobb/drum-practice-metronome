@@ -4,9 +4,10 @@ import { TimeSignaturePill } from './TimeSignaturePill';
 import { SubdivisionPill } from './SubdivisionPill';
 import { DropoutPill } from './DropoutPill';
 import { RampPill } from './RampPill';
+import { LadderPill } from './LadderPill';
 
-/** Free-mode config-pill row (DESIGN-v2 §6): an 84px card holding four pills —
- *  time signature, subdivision, dropout, and tempo ramp. These define the
+/** Free-mode config-pill row (DESIGN-v2 §6): an 84px card holding the pills —
+ *  time signature, subdivision, dropout, tempo ramp, and subdivision ladder. These define the
  *  session, so they're locked while the click is playing (`inert` — truly
  *  non-interactive, not just dimmed); stop to reconfigure. Tempo and reps stay
  *  live elsewhere. */
@@ -27,6 +28,7 @@ export function ConfigPills() {
       <SubdivisionPill />
       <DropoutPill />
       <RampPill />
+      <LadderPill />
     </Card>
   );
 }

@@ -7,6 +7,8 @@ interface ConfigPillProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   value: string;
   /** Active = a configuration is set; gets a purple border + faint tint. */
   active?: boolean;
+  /** Show the ▾ that marks a dropdown; off for a pill that is a plain switch. */
+  chevron?: boolean;
 }
 
 /** A single config pill (DESIGN-v2 §6 "Config pills"): 128×52, small-caps label
@@ -17,6 +19,7 @@ export function ConfigPill({
   value,
   active = false,
   disabled = false,
+  chevron = true,
   className,
   ...rest
 }: ConfigPillProps) {
@@ -51,7 +54,7 @@ export function ConfigPill({
         >
           {value}
         </span>
-        {!disabled && (
+        {!disabled && chevron && (
           <ChevronDown
             size={13}
             strokeWidth={1.5}
