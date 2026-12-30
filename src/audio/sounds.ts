@@ -66,9 +66,10 @@ function osc(
   o.stop(time + dur);
 }
 
-/** One shared second of white noise per context (the stick voice's attack). */
+/** One shared second of white noise per context (the stick voice's attack, and
+ *  the preview's snare and cymbals in drumKit.ts). */
 const noiseBuffers = new WeakMap<BaseAudioContext, AudioBuffer>();
-function noiseBuffer(ctx: AudioContext): AudioBuffer {
+export function noiseBuffer(ctx: BaseAudioContext): AudioBuffer {
   let buf = noiseBuffers.get(ctx);
   if (!buf) {
     buf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);

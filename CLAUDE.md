@@ -187,7 +187,7 @@ Do NOT build any of these without being explicitly asked:
 - Audio playback of backing tracks
 - Mobile app wrapping
 - Polyrhythm overlays
-- Sample-based click sounds (synthesized only in v1)
+- Sample-based click sounds (synthesized only in v1). The exercise preview is the exception: it plays recorded drums (`src/audio/drumSamples.ts`)
 - Importing exercises from MusicXML or other formats
 
 ## Phasing

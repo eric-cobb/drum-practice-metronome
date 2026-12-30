@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useExerciseStore, selectCurrentExercise } from '../../state/exercises';
 import { renderExerciseNotation, NOTATION_HEIGHT } from './renderNotation';
 import { onSchedulerEvent } from '../../audio/scheduler';
+import { onPreviewNote, usePreviewStore } from '../../audio/preview';
 import { SUBDIVISION_LABELS } from '../../types';
 import { usePreferences } from '../../state/preferences';
 import { onTrackingEvent } from '../../tracking/tracker';
@@ -81,6 +82,21 @@ export function Notation() {
         .querySelectorAll('.notation-svg .highlight-band[opacity="1"]')
         .forEach((el) => el.setAttribute('opacity', '0'));
     };
+    const highlight = (bar: number, note: number) => {
+      document
+        .getElementById(`note-${bar}-${note}`)
+        ?.classList.add('note-active');
+      document
+        .getElementById(`band-${bar}-${note}`)
+        ?.setAttribute('opacity', '1');
+    };
+    // "Hear it" moves the same highlight, without the scoring marks.
+    const unsubscribePreview = onPreviewNote((note) => {
+      clear();
+      // The Library can preview an exercise other than the one shown here.
+      if (note && usePreviewStore.getState().playing === exercise)
+        highlight(note.barIndex, note.noteIndexInBar);
+    });
     const unsubscribe = onSchedulerEvent((event) => {
       clear();
       if (event.type === 'note') {
@@ -92,12 +108,7 @@ export function Notation() {
           if (nextIdx < bar.length) markNote(event.barIndex, nextIdx, null);
           else markNote((event.barIndex + 1) % (exercise?.pattern.length ?? 1), 0, null);
         }
-        document
-          .getElementById(`note-${event.barIndex}-${event.noteIndexInBar}`)
-          ?.classList.add('note-active');
-        document
-          .getElementById(`band-${event.barIndex}-${event.noteIndexInBar}`)
-          ?.setAttribute('opacity', '1');
+        highlight(event.barIndex, event.noteIndexInBar);
         // Optional downbeat flash on the card (NotationCard renders the layer).
         if (event.noteIndexInBar === 0 && usePreferences.getState().downbeatFlash) {
           document.querySelector('[data-downbeat-flash]')?.animate(
@@ -125,6 +136,7 @@ export function Notation() {
     return () => {
       clear();
       unsubscribe();
+      unsubscribePreview();
       unsubscribeTracking();
     };
   }, [exercise]);
