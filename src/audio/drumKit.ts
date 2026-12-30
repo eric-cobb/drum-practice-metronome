@@ -1,8 +1,9 @@
-// Drum voices for the rudiment preview. Synthesized for now, like the click
-// (sounds.ts). Everything goes through playDrum, so recorded samples can
-// replace these recipes without touching the player.
+// Drum voices for the exercise preview. playDrum uses the recorded kit
+// (drumSamples.ts) when its files are loaded, and otherwise the synthesized
+// recipes below, e.g. offline before the first download.
 
 import type { DrumStroke } from './previewPattern';
+import { pickLayer, sampleKey, samplesFor, sampleSpec } from './drumSamples';
 import { noiseBuffer } from './sounds';
 
 /** Noise through a filter with a percussive decay: snare wires, cymbals. */
@@ -68,8 +69,34 @@ function decayGain(
 }
 
 /** Schedule one stroke at AudioContext time `t`. `chokeTime` cuts off an open
- *  hi-hat, also in AudioContext time. */
+ *  hi-hat, also in AudioContext time. `turn` counts the strokes on this voice
+ *  and hand, to vary the recording. */
 export function playDrum(
+  ctx: BaseAudioContext,
+  dest: AudioNode,
+  stroke: DrumStroke,
+  t: number,
+  chokeTime?: number,
+  turn = 0,
+): void {
+  const key = sampleKey(stroke.voice, stroke.hand);
+  const buffers = samplesFor(key);
+  if (!buffers) {
+    playSynth(ctx, dest, stroke, t, chokeTime);
+    return;
+  }
+  const { gain, rate } = sampleSpec(key);
+  const src = ctx.createBufferSource();
+  src.buffer = buffers[pickLayer(buffers.length, stroke.velocity, turn)];
+  if (rate) src.playbackRate.value = rate;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(gain * stroke.velocity ** 1.5, t);
+  if (chokeTime !== undefined) g.gain.setTargetAtTime(0, chokeTime, 0.012);
+  src.connect(g).connect(dest);
+  src.start(t);
+}
+
+function playSynth(
   ctx: BaseAudioContext,
   dest: AudioNode,
   stroke: DrumStroke,

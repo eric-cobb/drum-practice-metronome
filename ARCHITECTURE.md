@@ -71,7 +71,7 @@ Ghost notes do not affect click playback — the click stays uniform whether a p
 
 - `previewPattern.ts` (pure, tested) expands the pattern into timed strokes: accents, ghosts, flam/drag/ruff grace notes before the beat, buzz bounces, hi-hat chokes.
 - The whole preview (about 5 seconds) is scheduled up front on the audio clock into one output gain, so stopping is a short fade of that gain.
-- `drumKit.ts` makes the sounds. Everything goes through `playDrum`, so the synthesized voices can be swapped for samples there.
+- `drumKit.ts` makes the sounds. `playDrum` uses recorded hits (`drumSamples.ts`, files in `src/assets/drums`, CC0) and falls back to synthesized voices when they can't be loaded. Each voice is fetched the first time an exercise needs it; the files are hashed assets, so the service worker keeps them for offline use.
 
 ### Mute behavior
 

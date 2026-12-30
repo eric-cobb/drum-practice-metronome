@@ -10,6 +10,7 @@ import { selectCurrentExercise, useExerciseStore } from '../state/exercises';
 import { useUiStore } from '../state/ui';
 import type { Exercise } from '../types';
 import { playDrum } from './drumKit';
+import { loadSamples, sampleKey } from './drumSamples';
 import { buildPreviewPlan, previewReps } from './previewPattern';
 import { getAudioContext, onSchedulerEvent } from './scheduler';
 import { playClick } from './sounds';
@@ -67,12 +68,18 @@ export async function startPreview(
   const gen = generation;
   usePreviewStore.setState({ playing: exercise });
 
-  const ctx = getAudioContext();
-  if (ctx.state !== 'running') await ctx.resume();
-  if (gen !== generation) return; // stopped while the audio was waking up
-
   const repSeconds = buildPreviewPlan(exercise, bpm).duration;
   const plan = buildPreviewPlan(exercise, bpm, previewReps(repSeconds));
+
+  const ctx = getAudioContext();
+  await Promise.all([
+    ctx.state === 'running' ? undefined : ctx.resume(),
+    loadSamples(
+      ctx,
+      plan.strokes.map((s) => sampleKey(s.voice, s.hand)),
+    ),
+  ]);
+  if (gen !== generation) return; // stopped while loading
 
   const master = ctx.createGain();
   master.gain.value = usePreferences.getState().masterVolume;
@@ -92,13 +99,18 @@ export async function startPreview(
   clicks.connect(master);
 
   const t0 = ctx.currentTime + LEAD_SEC;
+  const turns = new Map<string, number>();
   for (const s of plan.strokes) {
+    const key = sampleKey(s.voice, s.hand);
+    const turn = turns.get(key) ?? 0;
+    turns.set(key, turn + 1);
     playDrum(
       ctx,
       master,
       s,
       t0 + s.time,
       s.chokeAt === undefined ? undefined : t0 + s.chokeAt,
+      turn,
     );
   }
   for (const b of plan.beats) {

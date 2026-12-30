@@ -137,8 +137,8 @@ export function buildPreviewPlan(
   return plan;
 }
 
-/** How many times to repeat the pattern: at least twice, so the way it turns
- *  around is audible, and long enough for the rhythm to settle in. */
+/** How many times to play the pattern: enough to fill about five seconds, so a
+ *  short rudiment settles into its rhythm and a long exercise plays once. */
 export function previewReps(repSeconds: number): number {
-  return Math.min(8, Math.max(2, Math.ceil(5 / repSeconds)));
+  return Math.min(8, Math.max(1, Math.ceil(5 / repSeconds)));
 }

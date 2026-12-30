@@ -110,8 +110,8 @@ describe('buildPreviewPlan', () => {
 });
 
 describe('previewReps', () => {
-  it('repeats at least twice and fills about five seconds', () => {
-    expect(previewReps(10)).toBe(2);
+  it('fills about five seconds, playing long exercises once', () => {
+    expect(previewReps(10)).toBe(1);
     expect(previewReps(1.5)).toBe(4);
     expect(previewReps(0.2)).toBe(8);
   });
